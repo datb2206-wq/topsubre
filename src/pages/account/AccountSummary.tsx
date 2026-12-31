@@ -58,7 +58,7 @@ export function AccountSummary({ user }: { user: User }) {
           Nạp tiền
         </Link>
       </div>
-      <dl className="mt-5 grid gap-3 md:grid-cols-3">
+      <dl className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-3">
         {tiles.map(({ key, label: tileLabel, icon: TileIcon, iconClassName }) => (
           <div key={key} className="flex min-h-[76px] items-center gap-3 rounded-xl bg-ink/5 px-4 py-3">
             <span aria-hidden className={cn('grid size-10 shrink-0 place-items-center rounded-[10px]', iconClassName)}>

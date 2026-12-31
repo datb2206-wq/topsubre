@@ -53,7 +53,7 @@ function TableRow<T>({ item, columns, getLabel, renderDetail }: Omit<RecordTable
 /** Cách xem dạng bảng, gọn hơn dạng dòng. */
 export function RecordTable<T extends { id: number }>({ items, ...rowProps }: RecordTableProps<T>) {
   return (
-    <div className="overflow-x-auto rounded-2xl border border-line bg-surface">
+    <div className="relative overflow-x-auto rounded-2xl border border-line bg-surface">
       <table className="w-full border-collapse text-left text-sm tabular-nums">
         <thead>
           <tr className="text-[13px] text-ink-3">

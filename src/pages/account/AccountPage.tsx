@@ -11,7 +11,7 @@ export function AccountPage() {
   return (
     <div className="space-y-5">
       <AccountSummary user={user} />
-      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <AccountSettings user={user} />
         <AccountSidebar />
       </div>

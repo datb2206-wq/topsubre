@@ -68,7 +68,8 @@ export function PaymentGuide({ invoice }: { invoice: DepositInvoice }) {
 
   const { bankBin, accountNumber } = payment
   return (
-    <div className="grid gap-6 md:grid-cols-[auto_minmax(0,1fr)] md:gap-8">
+    // Khung đủ rộng thì mã QR nằm bên trái, hẹp hơn thì nằm trên để số tài khoản không bị bẻ dòng.
+    <div className="grid grid-cols-1 gap-6 @xl/guide:grid-cols-[auto_minmax(0,1fr)] @xl/guide:gap-8">
       <figure className="mx-auto w-[236px] text-center">
         <div className="rounded-2xl border border-line bg-white p-4 shadow-sm">
           <QRCodeSVG

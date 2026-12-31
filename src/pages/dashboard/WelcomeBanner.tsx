@@ -6,7 +6,7 @@ import { cn } from '@/lib/cn'
 export function WelcomeBanner() {
   const { user, isPending } = useAuth()
   return (
-    <section className="grid rounded-lg bg-primary/20 p-6 shadow-sm md:grid-cols-6 dark:bg-primary/15">
+    <section className="grid grid-cols-1 rounded-lg bg-primary/20 p-6 shadow-sm md:grid-cols-6 dark:bg-primary/15">
       <div className="flex min-w-0 flex-col items-start md:col-span-4">
         {/* Chưa biết có đăng nhập hay không thì chừa chỗ, để câu chào không bị đổi giữa chừng. */}
         <h2 className={cn('mb-2 text-2xl font-bold text-ink', isPending && 'invisible')}>

@@ -26,12 +26,12 @@ export function InvoicePage() {
   return (
     <>
       <PageHeader title={`Hóa đơn ${invoice.code}`} parents={[{ label: 'Nạp tiền', to: paths.deposit }]} current={invoice.code} />
-      <div className="mx-auto grid max-w-[1100px] items-start gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+      <div className="mx-auto grid grid-cols-1 max-w-[1100px] items-start gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <Card
           title={invoice.method.name}
           icon={ReceiptIcon}
           extra={<StatusBadge status={depositStatusLabels[invoice.status]} />}
-          bodyClassName="p-4 sm:p-6"
+          bodyClassName="@container/guide p-4 sm:p-6"
         >
           {invoice.status === 'pending' ? (
             <PaymentGuide invoice={invoice} />

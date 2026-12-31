@@ -28,8 +28,8 @@ const TG = 'https://t.me/vidu_channel'
 /** Sắp xếp từ mới đến cũ. */
 export const orderSeeds: OrderSeed[] = [
   { serverId: 101, link: `${FB}/vidu.shop/posts/122100000000046`, quantity: 1000, startCount: 128, delivered: 340, status: 'running', reaction: 'love', hoursAgo: 0.3 },
-  { serverId: 1302, link: TT, quantity: 2000, startCount: 5310, delivered: 1280, status: 'running', hoursAgo: 2 },
   { serverId: 702, link: `${FB}/vidu.shop/videos/1000000000000045`, quantity: 200, minutes: 120, startCount: 12, delivered: 200, status: 'running', hoursAgo: 1.2 },
+  { serverId: 1302, link: TT, quantity: 2000, startCount: 5310, delivered: 1280, status: 'running', hoursAgo: 2 },
   { serverId: 2202, link: `${IG}/vidu.studio/`, quantity: 1000, startCount: 842, delivered: 615, status: 'running', hoursAgo: 9, note: 'Chạy đều trong ngày' },
   { serverId: 1101, link: `${TT}/video/7400000000000000044`, quantity: 100_000, startCount: 1520, status: 'completed', hoursAgo: 14, source: 'api' },
   { serverId: 3402, link: `${YT}/@vidu-channel`, quantity: 500, startCount: 1210, delivered: 96, status: 'running', hoursAgo: 22 },

@@ -90,7 +90,7 @@ export function TwoFactorPanel({ user }: { user: User }) {
 
   const { secret, otpauthUrl } = setup.data
   return (
-    <div className="grid gap-6 md:grid-cols-[auto_minmax(0,1fr)] md:gap-8">
+    <div className="grid grid-cols-1 gap-6 md:grid-cols-[auto_minmax(0,1fr)] md:gap-8">
       <div className="mx-auto h-fit rounded-2xl border border-line bg-white p-4 shadow-sm">
         <QRCodeSVG value={otpauthUrl} size={168} level="M" title="Mã QR cho ứng dụng xác thực" className="block" />
       </div>

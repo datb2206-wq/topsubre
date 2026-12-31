@@ -1,6 +1,7 @@
 import type { Icon } from '@phosphor-icons/react'
 import { Children, type ReactNode } from 'react'
 import type { Tone } from '@/config/labels'
+import { cn } from '@/lib/cn'
 import { ToneIcon } from './ToneIcon'
 
 export interface RowContent {
@@ -13,14 +14,28 @@ export interface RowContent {
   side: ReactNode
 }
 
+interface MetaLineProps {
+  /** Khung rộng thì giữ trên một dòng, link dài tự rút gọn. */
+  isSingleLine?: boolean
+  children: ReactNode
+}
+
 /** Các mẩu thông tin cách nhau bằng dấu chấm giữa dòng. Dấu chấm ở đầu dòng tự ẩn khi chữ xuống hàng. */
-export function MetaLine({ children }: { children: ReactNode }) {
+export function MetaLine({ isSingleLine = false, children }: MetaLineProps) {
   return (
-    <div className="flex flex-wrap items-center gap-x-5 gap-y-1 overflow-x-clip text-[13px] leading-5 font-normal text-ink-3">
+    <div
+      className={cn(
+        'flex flex-wrap items-center gap-x-5 gap-y-1 overflow-x-clip text-[13px] leading-5 font-normal text-ink-3',
+        isSingleLine && '@4xl/rows:flex-nowrap',
+      )}
+    >
       {Children.toArray(children).map((item, index) => (
         <span
           key={index}
-          className="relative flex max-w-full min-w-0 items-center gap-1 before:absolute before:-left-3 before:content-['·']"
+          className={cn(
+            "relative flex max-w-full min-w-0 items-center gap-1 before:absolute before:-left-3 before:content-['·']",
+            isSingleLine && '@4xl/rows:not-has-[a]:shrink-0',
+          )}
         >
           {item}
         </span>

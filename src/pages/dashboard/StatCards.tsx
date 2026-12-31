@@ -49,7 +49,7 @@ export function StatCards() {
   return (
     // Cỡ chữ và icon theo bề rộng thật của khung, vì sidebar chiếm bớt chỗ trên màn hình vừa.
     <section aria-label="Số liệu tài khoản" className="@container">
-      <div className="grid gap-3 @2xl:grid-cols-3 @2xl:gap-5">
+      <div className="grid grid-cols-1 gap-3 @2xl:grid-cols-3 @2xl:gap-5">
         {cards.map(({ key, label, icon: CardIcon, to, iconClassName, unitClassName }) => (
           <Link
             key={key}

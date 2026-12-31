@@ -100,7 +100,7 @@ export function OrderHistory({ categoryId }: { categoryId?: number }) {
       </span>
     ),
     meta: (
-      <MetaLine>
+      <MetaLine isSingleLine>
         <OrderCode code={order.code} />
         <OrderLink link={order.link} />
         <OrderSourceLabel source={order.source} />
@@ -109,10 +109,13 @@ export function OrderHistory({ categoryId }: { categoryId?: number }) {
     ),
     side: (
       <>
-        <OrderProgressBar order={order} className="w-full @4xl/rows:ml-5 @4xl/rows:w-auto @4xl/rows:flex-1" />
-        <span className="@4xl/rows:min-w-[146px] @4xl/rows:pl-5 @4xl/rows:text-right">
-          <OrderCount order={order} />
-        </span>
+        {/* Khung vừa thì thanh tiến độ nằm dưới số lượng, khung rộng thì nằm ngang hàng. */}
+        <div className="contents @4xl/rows:ml-5 @4xl/rows:flex @4xl/rows:min-w-[126px] @4xl/rows:flex-col-reverse @4xl/rows:gap-1.5 @6xl/rows:grow @6xl/rows:basis-[146px] @6xl/rows:flex-row @6xl/rows:items-center">
+          <OrderProgressBar order={order} className="w-full @6xl/rows:flex-1" />
+          <span className="@max-md/rows:w-full @4xl/rows:text-right @6xl/rows:min-w-[146px] @6xl/rows:pl-5">
+            <OrderCount order={order} />
+          </span>
+        </div>
         <span className="text-[15px] font-bold whitespace-nowrap text-ink @4xl/rows:min-w-[124px] @4xl/rows:pl-4 @4xl/rows:text-right">
           <Money value={order.total} />
         </span>

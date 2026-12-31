@@ -63,7 +63,7 @@ export function ChangePasswordForm({ user }: { user: User }) {
           />
         )}
       </Field>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field label="Mật khẩu mới" error={hasSubmitted ? errors.next : null}>
           {(control) => (
             <PasswordInput

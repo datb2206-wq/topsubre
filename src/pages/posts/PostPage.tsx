@@ -54,7 +54,7 @@ export function PostPage() {
   return (
     <>
       <PageHeader title={post.title} parents={[{ label: 'Blog & kiến thức', to: paths.posts }]} current="Chi tiết" />
-      <div className="mx-auto grid max-w-[1240px] items-start gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="mx-auto grid grid-cols-1 max-w-[1240px] items-start gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
         <article className={cardClass}>
           <PostCover imageUrl={post.imageUrl} className="sm:aspect-21/9" />
           <div className="p-5 sm:p-7">

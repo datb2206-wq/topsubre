@@ -11,6 +11,10 @@ import { formatNumber } from '@/lib/format'
 import type { ServiceServer } from '@/types'
 import type { NumberedGroup } from './price-list'
 
+/** Tên server kèm nhãn, ví dụ "Like Việt - [ HOT ]". Dấu cách trong ngoặc không bị ngắt dòng. */
+const serverTitle = ({ name, tags }: ServiceServer) =>
+  [name, ...tags.map((tag) => `[ ${tag.toUpperCase()} ]`.replaceAll(' ', '\u00a0'))].join(' - ')
+
 function Limit({ label, value }: { label: string; value: number }) {
   return (
     <>
@@ -25,7 +29,7 @@ function ServerRow({ server, isPerMinute }: { server: ServiceServer; isPerMinute
     <RowLayout
       icon={status.icon}
       tone={status.tone}
-      title={[server.name, ...server.tags.map((tag) => `[ ${tag.toUpperCase()} ]`)].join(' - ')}
+      title={serverTitle(server)}
       meta={
         <MetaLine>
           <span className="flex gap-1.5">

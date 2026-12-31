@@ -1,7 +1,7 @@
-import { useSearchParams } from 'react-router'
 import { isPeriod } from '@/config/filters'
 import { periodRange } from '@/lib/dates'
 import type { ListQuery } from '@/types'
+import { useUrlParams } from './use-url-params'
 
 const PAGE = 'trang'
 const PAGE_SIZE = 'so-dong'
@@ -16,23 +16,8 @@ export type ListFilter = (typeof FILTERS)[number] | typeof SORT
  * nên tải lại, bấm quay lại hay gửi link cho người khác vẫn thấy đúng danh sách đó.
  */
 export function useListParams(pageSizes: readonly number[]) {
-  const [params, setParams] = useSearchParams()
+  const [params, change] = useUrlParams()
   const get = (filter: ListFilter) => params.get(filter) ?? ''
-
-  function update(change: (current: URLSearchParams) => void, isReplacing: boolean) {
-    setParams(
-      (current) => {
-        change(current)
-        return current
-      },
-      { replace: isReplacing, preventScrollReset: true },
-    )
-  }
-
-  function assign(current: URLSearchParams, key: string, value: string) {
-    if (value) current.set(key, value)
-    else current.delete(key)
-  }
 
   const period = get('thoi-gian')
   const requestedSize = Number(params.get(PAGE_SIZE))
@@ -51,18 +36,11 @@ export function useListParams(pageSizes: readonly number[]) {
     get,
     isFiltered: FILTERS.some((filter) => params.has(filter)),
     /** Đổi bộ lọc thì về trang đầu. */
-    set: (filter: ListFilter, value: string) =>
-      update((current) => {
-        assign(current, filter, value)
-        current.delete(PAGE)
-      }, true),
-    setPage: (page: number) => update((current) => assign(current, PAGE, page > 1 ? String(page) : ''), false),
-    setPageSize: (size: number) =>
-      update((current) => {
-        assign(current, PAGE_SIZE, size === pageSizes[0] ? '' : String(size))
-        current.delete(PAGE)
-      }, true),
-    clear: () => update((current) => [PAGE, ...FILTERS].forEach((key) => current.delete(key)), true),
+    set: (filter: ListFilter, value: string) => change({ [filter]: value, [PAGE]: '' }),
+    /** Mỗi trang là một bước trong lịch sử trình duyệt, để nút quay lại về trang trước. */
+    setPage: (page: number) => change({ [PAGE]: page > 1 ? String(page) : '' }, { replace: false }),
+    setPageSize: (size: number) => change({ [PAGE_SIZE]: size === pageSizes[0] ? '' : String(size), [PAGE]: '' }),
+    clear: () => change(Object.fromEntries([PAGE, ...FILTERS].map((key) => [key, '']))),
   }
 }
 

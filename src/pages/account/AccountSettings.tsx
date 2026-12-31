@@ -78,7 +78,7 @@ export function AccountSettings({ user }: { user: User }) {
     <section className={cn(accountCardClass, 'min-w-0 *:[--line:var(--line-strong)]')}>
       <nav
         aria-label="Cài đặt tài khoản"
-        className="-mt-1.5 flex gap-[21px] overflow-x-auto border-b border-line px-2.5 [scrollbar-width:none] max-sm:gap-3 max-sm:px-0"
+        className="relative -mt-1.5 flex gap-[21px] overflow-x-auto border-b border-line px-2.5 [scrollbar-width:none] max-sm:gap-3 max-sm:px-0"
       >
         {tabs.map((tab) => {
           const isCurrent = tab === current

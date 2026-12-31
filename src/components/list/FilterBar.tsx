@@ -23,7 +23,8 @@ export function FilterBar({ children, actions }: FilterBarProps) {
     >
       <div className="grid grid-cols-2 items-end gap-3 @2xl:grid-cols-3 @4xl:flex">
         {children}
-        <div className="col-span-full flex gap-2">{actions}</div>
+        {/* Số ô lọc chẵn thì các nút xuống hàng mới, trải hết bề ngang. */}
+        <div className="flex gap-2 @max-2xl:odd:col-span-full">{actions}</div>
       </div>
     </section>
   )

@@ -1,4 +1,3 @@
-import { useSearchParams } from 'react-router'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { listPanelClass } from '@/components/list/list-styles'
 import { Button } from '@/components/ui/Button'
@@ -7,28 +6,16 @@ import { SearchInput } from '@/components/ui/SearchInput'
 import { SkeletonRows } from '@/components/ui/Skeleton'
 import { EmptyState, ErrorState } from '@/components/ui/States'
 import { usePriceList } from '@/hooks/use-catalog'
+import { useUrlParams } from '@/hooks/use-url-params'
 import { formatNumber } from '@/lib/format'
 import { filterGroups, numberGroups } from './price-list'
 import { ServiceGroup } from './ServiceGroup'
 
 export function ServicesPage() {
   const { data, isError, refetch } = usePriceList()
-  const [params, setParams] = useSearchParams()
+  const [params, setFilters] = useUrlParams()
   const platform = params.get('nen-tang') ?? ''
   const search = params.get('tim') ?? ''
-
-  function setFilters(filters: Record<string, string>) {
-    setParams(
-      (current) => {
-        for (const [key, value] of Object.entries(filters)) {
-          if (value) current.set(key, value)
-          else current.delete(key)
-        }
-        return current
-      },
-      { replace: true, preventScrollReset: true },
-    )
-  }
 
   const platforms = [...new Map(data?.map((group) => [group.platform.id, group.platform])).values()]
   const groups = filterGroups(numberGroups(data ?? []), platform, search)

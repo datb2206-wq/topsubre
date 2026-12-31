@@ -33,7 +33,7 @@ export function RecentActivity() {
       ) : data.items.length === 0 ? (
         <EmptyState title="Chưa có hoạt động nào" />
       ) : (
-        <ul className="grid gap-x-4 lg:grid-cols-2">
+        <ul className="grid grid-cols-1 gap-x-4 lg:grid-cols-2">
           {data.items.map((item) => {
             const { label, icon, tone } = transactionTypes[item.type]
             return (

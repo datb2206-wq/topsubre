@@ -30,7 +30,7 @@ export function CreateOrder({ detail }: { detail: CategoryDetail }) {
   }
 
   return (
-    <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+    <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
       <section className={`${panelClass} p-4 sm:p-6`}>
         <OrderForm category={detail.category} servers={detail.servers} server={server} onServerChange={setServerId} />
       </section>

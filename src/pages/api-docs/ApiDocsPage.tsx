@@ -13,7 +13,7 @@ const baseUrl = `${window.location.origin}/api/v2`
 
 function ActionCard({ title, params, response }: ApiAction) {
   return (
-    <Card title={title} icon={CodeIcon} bodyClassName="grid gap-5 p-5 lg:grid-cols-2">
+    <Card title={title} icon={CodeIcon} bodyClassName="grid grid-cols-1 gap-5 p-5 lg:grid-cols-2">
       <div className="min-w-0">
         <h3 className="mb-3 text-sm font-semibold text-ink">Tham số gửi lên</h3>
         <dl className="divide-y divide-line/70 text-sm">
@@ -49,7 +49,7 @@ export function ApiDocsPage() {
             Web đang chạy bằng dữ liệu mẫu nên địa chỉ API dưới đây chưa nhận yêu cầu.
           </p>
         )}
-        <div className="grid items-start gap-5 xl:grid-cols-2">
+        <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-2">
           <Card title="Thông tin kết nối" icon={WebhooksLogoIcon} bodyClassName="p-5">
             <p className="mb-4 text-sm leading-relaxed text-ink-2">
               Đặt đơn và theo dõi đơn từ hệ thống của bạn. API theo chuẩn chung của các SMM panel nên dùng lại được thư viện có sẵn.

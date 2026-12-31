@@ -21,7 +21,7 @@ export function DashboardPage() {
         <WelcomeBanner />
         {!isGuest && <StatCards />}
         <PromoBanner />
-        <div className="grid gap-5 xl:grid-cols-[minmax(0,3fr)_minmax(320px,1fr)]">
+        <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,3fr)_minmax(320px,1fr)]">
           <div className="min-w-0 space-y-5">
             <AnnouncementList />
             <PlatformGrid />

@@ -41,7 +41,7 @@ export function PostsPage() {
     if (isError) return <ErrorState onRetry={() => void refetch()} />
     if (posts?.length === 0) return <EmptyState title="Chưa có bài viết nào" />
     return (
-      <ul className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+      <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
         {posts
           ? posts.map((post) => (
               <li key={post.id}>
