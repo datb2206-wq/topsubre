@@ -207,6 +207,17 @@ html:has(dialog[open]) {
 
 @theme {
   --animate-rise: rise 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+  /* Chờ 0,15 giây rồi mới hiện, sau đó chạy chậm dần và không bao giờ chạm mép phải. */
+  --animate-page-progress: page-progress 8s cubic-bezier(0.1, 0.7, 0.2, 1) 0.15s both;
+
+  @keyframes page-progress {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(0.95);
+    }
+  }
 
   @keyframes rise {
     from {

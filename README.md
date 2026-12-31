@@ -19,7 +19,7 @@ Mở http://localhost:5173. Web đã đăng nhập sẵn bằng tài khoản m�
 |---|---|
 | `npm run build` | Kiểm tra kiểu dữ liệu rồi tạo bản phát hành trong `dist/` |
 | `npm run preview` | Mở thử bản trong `dist/` |
-| `npm test` | Kiểm thử công thức giá, kiểm tra đầu vào và mã VietQR |
+| `npm test` | Kiểm thử công thức giá, kiểm tra đầu vào, lọc theo ngày, file Excel và mã VietQR |
 | `npm run lint` | Soát lỗi code |
 
 ## Cấu trúc
@@ -30,10 +30,10 @@ src/
   types/        Kiểu dữ liệu, dùng làm khung khi thiết kế database
   routes/       Khai báo route, chặn trang theo đăng nhập và theo quyền
   pages/        Mỗi trang một thư mục
-  components/   ui (nút, ô nhập, hộp thoại), shared (bảng, icon), layout (khung trang)
+  components/   ui (nút, ô nhập, hộp thoại), list (bộ lọc, dòng, bảng), shared (tiền, icon), layout (khung trang)
   hooks/        Lấy và gửi dữ liệu bằng TanStack Query
   services/     Mỗi nhóm API một file
-  lib/          Gọi HTTP, công thức giá, định dạng, VietQR, quy tắc kiểm tra đầu vào
+  lib/          Gọi HTTP, công thức giá, định dạng, VietQR, xuất Excel, quy tắc kiểm tra đầu vào
   mocks/        API giả lập và dữ liệu mẫu
   styles/       Bảng màu và hiệu ứng
 ```
@@ -49,7 +49,7 @@ Dữ liệu đi theo một đường: trang → `hooks` → `services` → `lib/
 | Endpoint | Gửi lên | Trả về |
 |---|---|---|
 | `GET /auth/me` | | `User`, hoặc 401 nếu chưa đăng nhập |
-| `POST /auth/login` | `LoginInput` | `User` |
+| `POST /auth/login` | `LoginInput` | `User`. Thiếu hoặc sai mã 2 lớp thì trả 422 kèm `fieldErrors.code` |
 | `POST /auth/register` | `RegisterInput` | `User` |
 | `POST /auth/logout` | | `null` |
 | `POST /auth/forgot-password` | `ForgotPasswordInput` | `null`, kể cả khi email không tồn tại |
@@ -57,6 +57,12 @@ Dữ liệu đi theo một đường: trang → `hooks` → `services` → `lib/
 | `POST /account/password` | `ChangePasswordInput` | `null` |
 | `GET /account/api-key` | | `ApiKey` |
 | `POST /account/api-key` | | `ApiKey` mới, khóa cũ hết hiệu lực |
+| `GET /account/telegram` | | `TelegramStatus` |
+| `POST /account/telegram/connect` | | `TelegramConnect`, link mở bot dùng một lần |
+| `POST /account/telegram/unlink` | | `TelegramStatus` |
+| `POST /account/two-factor/setup` | | `TwoFactorSetup`, chưa bật cho tới khi gọi `enable` |
+| `POST /account/two-factor/enable` | `TwoFactorCodeInput` | `User` |
+| `POST /account/two-factor/disable` | `TwoFactorCodeInput` | `User` |
 | `GET /dashboard` | | `DashboardSummary` |
 | `GET /announcements` | | `Announcement[]`, mới nhất trước |
 | `GET /banners` | | `Banner[]`, ảnh 1200 x 160 và 800 x 300 |
@@ -67,11 +73,15 @@ Dữ liệu đi theo một đường: trang → `hooks` → `services` → `lib/
 | `GET /catalog` | | `CatalogPlatform[]`, dùng cho menu |
 | `GET /services` | | `PriceListGroup[]`, bảng giá đầy đủ |
 | `GET /services/:platform/:category` | | `CategoryDetail`, hoặc 404 |
-| `GET /orders` | `OrderQuery` trên URL | `OrderList` |
+| `GET /orders` | `OrderQuery` trên URL | `Paginated<Order>` |
 | `POST /orders` | `CreateOrderInput` | `Order` |
-| `GET /deposits` | `PageQuery` trên URL | `Paginated<Deposit>` |
-| `GET /deposits/info` | | `DepositInfo` |
-| `GET /transactions` | `PageQuery` trên URL | `Paginated<Transaction>` |
+| `GET /deposits/info` | | `DepositInfo`, các cách nạp và lưu ý |
+| `GET /deposits` | `DepositQuery` trên URL | `Paginated<Deposit>` |
+| `POST /deposits` | `CreateDepositInput` | `DepositInvoice`, hóa đơn kèm nơi nhận tiền |
+| `GET /deposits/:code` | | `DepositInvoice`, hoặc 404 |
+| `GET /transactions` | `ListQuery` trên URL | `Paginated<Transaction>` |
+
+Các tham số lọc của danh sách (`ListQuery`) có chú thích trong `src/types/api.ts`. Nút Excel gọi lại đúng endpoint danh sách, mỗi lần 100 dòng, tối đa 10.000 dòng.
 
 Mọi phản hồi, kể cả lỗi, là JSON theo một trong hai dạng:
 
@@ -88,8 +98,11 @@ Mọi phản hồi, kể cả lỗi, là JSON theo một trong hai dạng:
 - Mọi số tiền là số nguyên VNĐ. Nút đổi sang USD chỉ quy đổi khi hiển thị, theo `usdRate` trong `src/config/site.ts`.
 - Mọi thời gian là chuỗi ISO 8601.
 
-Hai phần giao diện đã có nhưng còn chờ backend:
+Những phần giao diện đã có nhưng còn chờ backend:
 
+- **Tự cộng tiền nạp:** backend theo dõi tài khoản ngân hàng hoặc Binance, tìm mã hóa đơn trong nội dung chuyển khoản rồi đổi hóa đơn sang `success`. Trang hóa đơn tự hỏi lại vài giây một lần nên không phải làm gì thêm. Quá giờ trong `expiresAt` thì đổi sang `expired`.
+- **Thông báo Telegram:** backend chạy bot, nhận mã trong link `TelegramConnect` khi khách bấm Start và lưu lại tài khoản Telegram đó.
+- **Bảo mật 2 lớp:** backend tạo khóa TOTP và kiểm tra mã 6 số lúc bật, lúc tắt và lúc đăng nhập.
 - **Quên mật khẩu:** backend gửi email và làm trang đặt mật khẩu mới.
 - **API cho khách kết nối:** backend làm địa chỉ `/api/v2` theo đúng tài liệu trên trang Kết nối API. Nội dung tài liệu nằm ở `src/pages/api-docs/api-actions.ts`.
 
@@ -98,6 +111,8 @@ Những việc backend phải tự làm, không tin dữ liệu từ trình duy�
 - Tính lại tổng tiền: `rate × số lượng × số phút / 1000`, làm tròn lên. `rate` là giá cho 1.000 đơn vị, số phút chỉ dùng cho mắt livestream. Công thức mẫu ở `src/lib/pricing.ts`.
 - Kiểm tra lại link, min, max, trạng thái server và số dư.
 - Trừ tiền và tạo đơn trong cùng một transaction, có khóa dòng số dư, để hai yêu cầu gửi cùng lúc không trừ sai tiền.
+- Mỗi giao dịch ngân hàng chỉ cộng tiền một lần, và cộng theo số tiền thực nhận chứ không theo số ghi trên hóa đơn.
+- Giới hạn số lần nhập sai mật khẩu và mã 2 lớp.
 
 ## Giai đoạn 2: trang quản trị
 
@@ -107,7 +122,8 @@ Những việc backend phải tự làm, không tin dữ liệu từ trình duy�
 | Phần quản lý | Kiểu dữ liệu |
 |---|---|
 | Người dùng, phân quyền, khóa tài khoản | `User` (`role`, `status`) |
-| Số dư, nạp tiền | `Deposit`, `Transaction`, `BankAccount` |
+| Số dư, nạp tiền | `Deposit`, `Transaction` |
+| Cách nạp, tài khoản nhận tiền, lưu ý nạp tiền | `DepositMethod`, `BankAccount`, `BinanceAccount`, `DepositInfo` |
 | Đơn hàng | `Order` |
 | Dịch vụ, server, giá | `Platform`, `ServiceCategory`, `ServiceServer` |
 | Thông báo, câu hỏi thường gặp | `Announcement`, `Faq` |
@@ -127,9 +143,9 @@ Nền tảng mới thêm từ admin sẽ hiện icon mặc định, cho tới kh
 | Hình ở khung chào trên trang chủ | `src/assets/hero.webp` |
 | Nền trang đăng nhập | `src/assets/auth-background.webp` |
 | Dịch vụ, ngân hàng, thông báo, bài viết mẫu | `src/mocks/data/` |
-| Ảnh banner mẫu | `src/mocks/assets/` |
+| Ảnh banner và ảnh bìa bài viết mẫu | `src/mocks/assets/` |
 
-Hình ở khung chào và banner mẫu ghép từ bộ icon Fluent Emoji của Microsoft (giấy phép MIT, dùng thương mại được, cần giữ file `public/licenses.txt`). Nền trang đăng nhập vẽ lại từ ảnh CC0 của Poly Haven, dùng tự do.
+Hình ở khung chào, banner và ảnh bìa bài viết mẫu ghép từ bộ icon Fluent Emoji của Microsoft (giấy phép MIT, dùng thương mại được, cần giữ file `public/licenses.txt`). Nền trang đăng nhập vẽ lại từ ảnh CC0 của Poly Haven, dùng tự do.
 
 ## Đưa lên hosting
 

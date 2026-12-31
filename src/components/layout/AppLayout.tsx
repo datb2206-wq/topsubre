@@ -5,6 +5,7 @@ import { site } from '@/config/site'
 import { BottomNav } from './BottomNav'
 import { FloatingButtons } from './FloatingButtons'
 import { Header } from './Header'
+import { PageProgress } from './PageProgress'
 import { Sidebar } from './Sidebar'
 
 const currentYear = new Date().getFullYear()
@@ -15,6 +16,7 @@ export function AppLayout() {
 
   return (
     <>
+      <PageProgress />
       <aside className="fixed inset-y-0 left-0 z-30 flex w-64 flex-col border-r border-chrome-line bg-chrome max-lg:hidden">
         <Sidebar />
       </aside>
