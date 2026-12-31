@@ -1,0 +1,44 @@
+import { useState } from 'react'
+import { Outlet, ScrollRestoration } from 'react-router'
+import { Drawer } from '@/components/ui/Dialog'
+import { site } from '@/config/site'
+import { AnnouncementPopup } from './AnnouncementPopup'
+import { BottomNav } from './BottomNav'
+import { FloatingButtons } from './FloatingButtons'
+import { Header } from './Header'
+import { Sidebar } from './Sidebar'
+import { ThemeMenuItem } from './ThemeMenuItem'
+
+const currentYear = new Date().getFullYear()
+
+export function AppLayout() {
+  const [isMenuOpen, setIsMenuOpen] = useState(false)
+  const closeMenu = () => setIsMenuOpen(false)
+
+  return (
+    <>
+      <aside className="fixed inset-y-0 left-0 z-30 flex w-64 flex-col border-r border-line bg-surface max-lg:hidden">
+        <Sidebar />
+      </aside>
+      <Drawer isOpen={isMenuOpen} onClose={closeMenu} label="Menu">
+        <Sidebar onNavigate={closeMenu} />
+        <ThemeMenuItem />
+      </Drawer>
+
+      <div className="flex min-h-dvh flex-col max-lg:pb-[calc(4rem+env(safe-area-inset-bottom))] lg:pl-64">
+        <Header onOpenMenu={() => setIsMenuOpen(true)} />
+        <main className="flex-1 p-3 pb-8">
+          <Outlet />
+        </main>
+        <footer className="border-t border-line bg-surface p-6 text-base font-semibold text-ink-2 max-lg:text-center max-lg:text-[15px]">
+          Copyright {currentYear}💙 {site.name} - {site.tagline}
+        </footer>
+      </div>
+
+      <BottomNav />
+      <FloatingButtons className="max-lg:hidden" />
+      <AnnouncementPopup />
+      <ScrollRestoration />
+    </>
+  )
+}

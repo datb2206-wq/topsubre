@@ -1,0 +1,194 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ---------- Bảng màu: sửa màu toàn web tại đây ---------- */
+
+@theme {
+  --font-sans: 'Montserrat Variable', ui-sans-serif, system-ui, sans-serif;
+
+  --color-primary: #8481ff;
+  --color-primary-hover: #726ef8;
+  --color-accent: #4361ee;
+  --color-accent-hover: #3550d3;
+}
+
+:root {
+  color-scheme: light;
+  --bg: #fafafa;
+  --surface: #ffffff;
+  --surface-2: #f8fafc;
+  --line: #e4e4e7;
+  --ink: #18181b;
+  --ink-2: #3f3f46;
+  --ink-3: #6b6b75;
+  /* Tím đậm hơn màu chủ đạo, dành cho chữ nhỏ trên nền sáng. */
+  --primary-ink: #5f5be8;
+  --card-line: rgb(0 0 0 / 0.05);
+  --card-shadow: 0 4px 20px rgb(0 0 0 / 0.04), 0 2px 6px rgb(0 0 0 / 0.02);
+  --card-shadow-hover: 0 8px 30px rgb(0 0 0 / 0.08), 0 4px 10px rgb(0 0 0 / 0.04);
+}
+
+.dark {
+  color-scheme: dark;
+  --bg: #0c1222;
+  --surface: #151e32;
+  --surface-2: #111a2c;
+  --line: #2a3650;
+  --ink: #f4f4f7;
+  --ink-2: #d0d7e4;
+  --ink-3: #97a4ba;
+  --primary-ink: #aeacff;
+  --card-line: rgb(255 255 255 / 0.06);
+  --card-shadow: 0 4px 20px rgb(0 0 0 / 0.25);
+  --card-shadow-hover: 0 8px 30px rgb(0 0 0 / 0.4);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-primary-ink: var(--primary-ink);
+}
+
+/* ---------- Nền tảng ---------- */
+
+@layer base {
+  body {
+    @apply bg-bg text-ink-2 text-[15px] font-medium antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--ink-3) 35%, transparent) transparent;
+  }
+
+  /* iPhone tự phóng to trang khi chạm vào ô nhập có chữ nhỏ hơn 16px. */
+  @media (max-width: 767px) {
+    input,
+    select,
+    textarea {
+      font-size: 16px !important;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-delay: 0ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* ---------- Thẻ ---------- */
+
+@utility soft-card {
+  background: linear-gradient(145deg, var(--surface), var(--surface-2));
+  border: 1px solid var(--card-line);
+  border-radius: 16px;
+  box-shadow: var(--card-shadow);
+}
+
+/* ---------- Ô chọn hình tròn có dấu tích ---------- */
+
+@utility radio-check {
+  appearance: none;
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid color-mix(in srgb, var(--ink-3) 55%, transparent);
+  border-radius: 9999px;
+  background-color: var(--surface);
+  cursor: inherit;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s;
+
+  &:checked {
+    border-color: var(--color-primary);
+    background: var(--color-primary)
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4.2 8.4 2.6 2.6 5-5.6'/%3E%3C/svg%3E")
+      center / 100% no-repeat;
+  }
+}
+
+/* ---------- Hộp thoại và ngăn kéo (thẻ dialog) ---------- */
+
+/* Luôn chừa chỗ cho thanh cuộn, để trang không xê dịch khi mở hộp thoại hay đổi trang. */
+html {
+  overflow-y: scroll;
+}
+
+html:has(dialog[open]) {
+  overflow-y: hidden;
+  scrollbar-gutter: stable;
+}
+
+.dialog {
+  --dialog-from: translateY(16px) scale(0.98);
+  opacity: 0;
+  transform: var(--dialog-from);
+  transition:
+    opacity 0.2s ease,
+    transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+    overlay 0.25s allow-discrete,
+    display 0.25s allow-discrete;
+
+  &[open] {
+    opacity: 1;
+    transform: none;
+
+    @starting-style {
+      opacity: 0;
+      transform: var(--dialog-from);
+    }
+  }
+
+  &::backdrop {
+    background: rgb(15 23 42 / 0);
+    transition:
+      background 0.25s ease,
+      overlay 0.25s allow-discrete,
+      display 0.25s allow-discrete;
+  }
+
+  &[open]::backdrop {
+    background: rgb(15 23 42 / 0.55);
+    backdrop-filter: blur(4px);
+
+    @starting-style {
+      background: rgb(15 23 42 / 0);
+    }
+  }
+}
+
+.dialog-drawer {
+  --dialog-from: translateX(-100%);
+}
+
+/* ---------- Chuyển động ---------- */
+
+@theme {
+  --animate-rise: rise 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+  }
+}

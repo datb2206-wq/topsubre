@@ -1,0 +1,87 @@
+import { type SubmitEvent, useState } from 'react'
+import { Button } from '@/components/ui/Button'
+import { Field } from '@/components/ui/Field'
+import { PasswordInput } from '@/components/ui/Input'
+import { useChangePassword } from '@/hooks/use-account'
+import { PASSWORD_MIN_LENGTH, validateConfirmation, validateNewPassword } from '@/lib/account-rules'
+import { ApiError } from '@/lib/http'
+import { toast } from '@/lib/toast'
+
+export function ChangePasswordForm({ username }: { username: string }) {
+  const changePassword = useChangePassword()
+  const [currentPassword, setCurrentPassword] = useState('')
+  const [newPassword, setNewPassword] = useState('')
+  const [confirmation, setConfirmation] = useState('')
+  const [hasSubmitted, setHasSubmitted] = useState(false)
+
+  const errors = {
+    current: currentPassword === '' ? 'Vui lòng nhập mật khẩu hiện tại' : null,
+    next:
+      validateNewPassword(newPassword) ??
+      (newPassword === currentPassword ? 'Mật khẩu mới phải khác mật khẩu hiện tại' : null),
+    confirmation: validateConfirmation(newPassword, confirmation),
+  }
+  const serverErrors = changePassword.error instanceof ApiError ? changePassword.error.fieldErrors : {}
+
+  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setHasSubmitted(true)
+    if (errors.current || errors.next || errors.confirmation) return
+    changePassword.mutate(
+      { currentPassword, newPassword },
+      {
+        onSuccess: () => {
+          setCurrentPassword('')
+          setNewPassword('')
+          setConfirmation('')
+          setHasSubmitted(false)
+          toast.success('Đã đổi mật khẩu')
+        },
+        onError: (error) => toast.error(error.message),
+      },
+    )
+  }
+
+  return (
+    <form onSubmit={handleSubmit} noValidate className="space-y-4">
+      {/* Giúp trình quản lý mật khẩu biết đang đổi cho tài khoản nào. */}
+      <input type="text" name="username" value={username} autoComplete="username" readOnly hidden />
+      <Field label="Mật khẩu hiện tại" error={hasSubmitted ? (errors.current ?? serverErrors.currentPassword) : null}>
+        {(control) => (
+          <PasswordInput
+            {...control}
+            value={currentPassword}
+            onChange={(event) => {
+              setCurrentPassword(event.target.value)
+              changePassword.reset()
+            }}
+            autoComplete="current-password"
+          />
+        )}
+      </Field>
+      <Field label="Mật khẩu mới" error={hasSubmitted ? errors.next : null} hint={`Ít nhất ${PASSWORD_MIN_LENGTH} ký tự`}>
+        {(control) => (
+          <PasswordInput
+            {...control}
+            value={newPassword}
+            onChange={(event) => setNewPassword(event.target.value)}
+            autoComplete="new-password"
+          />
+        )}
+      </Field>
+      <Field label="Nhập lại mật khẩu mới" error={hasSubmitted ? errors.confirmation : null}>
+        {(control) => (
+          <PasswordInput
+            {...control}
+            value={confirmation}
+            onChange={(event) => setConfirmation(event.target.value)}
+            autoComplete="new-password"
+          />
+        )}
+      </Field>
+      <Button type="submit" size="lg" block isLoading={changePassword.isPending}>
+        Đổi mật khẩu
+      </Button>
+    </form>
+  )
+}
