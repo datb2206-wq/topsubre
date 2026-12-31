@@ -10,10 +10,13 @@ interface SearchInputProps {
   /** Được gọi sau khi người dùng ngừng gõ một lúc. */
   onSearch: (value: string) => void
   placeholder: string
+  /** Tên của ô cho trình đọc màn hình, mặc định là placeholder. */
+  label?: string
+  hasIcon?: boolean
   className?: string
 }
 
-export function SearchInput({ value, onSearch, placeholder, className }: SearchInputProps) {
+export function SearchInput({ value, onSearch, placeholder, label = placeholder, hasIcon = true, className }: SearchInputProps) {
   const [text, setText] = useState(value)
   const [lastSent, setLastSent] = useState(value)
   const [lastValue, setLastValue] = useState(value)
@@ -41,14 +44,15 @@ export function SearchInput({ value, onSearch, placeholder, className }: SearchI
 
   return (
     <div className={cn('relative', className)}>
-      <MagnifyingGlassIcon size={18} aria-hidden className="absolute top-1/2 left-3.5 -translate-y-1/2 text-ink-3" />
+      {hasIcon && <MagnifyingGlassIcon size={17} aria-hidden className="absolute top-1/2 left-3 -translate-y-1/2 text-ink-3" />}
       <Input
         type="search"
+        controlSize="sm"
         value={text}
         onChange={(event) => setText(event.target.value)}
         placeholder={placeholder}
-        aria-label={placeholder}
-        className="pl-10"
+        aria-label={label}
+        className={cn('font-normal', hasIcon && 'pl-10')}
       />
     </div>
   )

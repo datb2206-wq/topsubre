@@ -40,6 +40,8 @@ export type ServerStatus = 'active' | 'maintenance' | 'disabled'
 export interface ServiceServer {
   id: number
   categoryId: number
+  /** Mã ngắn không trùng nhau, ví dụ like1. */
+  code: string
   name: string
   /** Giá bán, VNĐ cho 1.000 đơn vị. Số nguyên để không bị sai số khi nhân. */
   rate: number
@@ -51,6 +53,8 @@ export interface ServiceServer {
   speed: string
   /** Số ngày bảo hành, 0 là không bảo hành. */
   warrantyDays: number
+  /** Đơn lỗi hoặc bị hủy được hoàn tiền phần chưa chạy. */
+  isRefundable: boolean
   sortOrder: number
 }
 

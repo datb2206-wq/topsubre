@@ -9,6 +9,7 @@ export interface ServerSeed {
   max: number
   speed: string
   warrantyDays: number
+  isRefundable: boolean
   description: string
   status: ServerStatus
   tags: string[]
@@ -18,6 +19,8 @@ export interface CategorySeed {
   id: number
   slug: string
   name: string
+  /** Phần đầu mã ngắn của server, ví dụ "like" thành like1, like2. */
+  codePrefix: string
   formType?: OrderFormType
   linkPlaceholder: string
   /** Lưu ý riêng, hiển thị sau phần lưu ý chung. */
@@ -43,9 +46,9 @@ function server(
   [min, max]: [min: number, max: number],
   speed: string,
   description: string,
-  extra: Partial<Pick<ServerSeed, 'warrantyDays' | 'status' | 'tags'>> = {},
+  extra: Partial<Pick<ServerSeed, 'warrantyDays' | 'isRefundable' | 'status' | 'tags'>> = {},
 ): ServerSeed {
-  return { id, name, rate, min, max, speed, description, warrantyDays: 0, status: 'active', tags: [], ...extra }
+  return { id, name, rate, min, max, speed, description, warrantyDays: 0, isRefundable: true, status: 'active', tags: [], ...extra }
 }
 
 /** Lưu ý chung cho mọi dịch vụ. */
@@ -68,6 +71,7 @@ const facebook: CategorySeed[] = [
     id: 1,
     slug: 'tang-like-bai-viet',
     name: 'Tăng Like Bài Viết',
+    codePrefix: 'like',
     formType: 'reaction',
     linkPlaceholder: 'https://www.facebook.com/tentrang/posts/...',
     notes: [
@@ -90,6 +94,7 @@ const facebook: CategorySeed[] = [
     id: 2,
     slug: 'tang-like-binh-luan',
     name: 'Tăng Like Bình Luận',
+    codePrefix: 'likecmt',
     formType: 'reaction',
     linkPlaceholder: 'https://www.facebook.com/.../posts/...?comment_id=...',
     notes: [{ tone: 'guide', text: 'Bấm vào thời gian của bình luận để lấy đúng link có comment_id.' }],
@@ -102,6 +107,7 @@ const facebook: CategorySeed[] = [
     id: 3,
     slug: 'tang-binh-luan',
     name: 'Tăng Bình Luận',
+    codePrefix: 'cmt',
     formType: 'comment',
     linkPlaceholder: 'https://www.facebook.com/tentrang/posts/...',
     servers: [
@@ -113,6 +119,7 @@ const facebook: CategorySeed[] = [
     id: 4,
     slug: 'tang-theo-doi',
     name: 'Tăng Theo Dõi Cá Nhân, Fanpage',
+    codePrefix: 'sub',
     linkPlaceholder: 'https://www.facebook.com/tentrang',
     notes: [{ tone: 'guide', text: 'Trang cá nhân cần bật nút Theo dõi và cho phép mọi người theo dõi.' }],
     servers: [
@@ -126,6 +133,7 @@ const facebook: CategorySeed[] = [
     id: 5,
     slug: 'tang-thanh-vien-nhom',
     name: 'Tăng Thành Viên Nhóm',
+    codePrefix: 'group',
     linkPlaceholder: 'https://www.facebook.com/groups/...',
     notes: [{ tone: 'guide', text: 'Tắt duyệt thành viên và tắt câu hỏi khi xin vào nhóm.' }],
     servers: [
@@ -137,6 +145,7 @@ const facebook: CategorySeed[] = [
     id: 6,
     slug: 'tang-chia-se',
     name: 'Tăng Chia Sẻ Bài Viết',
+    codePrefix: 'share',
     linkPlaceholder: 'https://www.facebook.com/tentrang/posts/...',
     servers: [
       server(601, 'Chia sẻ ảo', 1200, [100, 100_000], '50.000 / ngày', `Chỉ tăng số đếm, không hiện danh sách người chia sẻ.\n${NO_WARRANTY}`),
@@ -147,6 +156,7 @@ const facebook: CategorySeed[] = [
     id: 7,
     slug: 'tang-mat-livestream',
     name: 'Tăng Mắt Livestream',
+    codePrefix: 'live',
     formType: 'livestream',
     linkPlaceholder: 'https://www.facebook.com/tentrang/videos/...',
     notes: [{ tone: 'guide', text: 'Đặt đơn khi phiên live đã bắt đầu. Mắt lên sau 1 đến 5 phút.' }],
@@ -159,6 +169,7 @@ const facebook: CategorySeed[] = [
     id: 8,
     slug: 'tang-view-video',
     name: 'Tăng View Video, Reels',
+    codePrefix: 'view',
     linkPlaceholder: 'https://www.facebook.com/reel/...',
     servers: [
       server(801, 'View video 3 giây', 350, [500, 5_000_000], '200.000 / ngày', NO_WARRANTY),
@@ -170,6 +181,7 @@ const facebook: CategorySeed[] = [
     id: 9,
     slug: 'tang-view-story',
     name: 'Tăng View Story',
+    codePrefix: 'story',
     linkPlaceholder: 'https://www.facebook.com/stories/...',
     servers: [server(901, 'View story', 8800, [50, 20_000], '5.000 / ngày', 'Story phải còn hạn trên 6 giờ.')],
   },
@@ -180,6 +192,7 @@ const tiktok: CategorySeed[] = [
     id: 11,
     slug: 'tang-view-video',
     name: 'Tăng View Video',
+    codePrefix: 'ttview',
     linkPlaceholder: 'https://www.tiktok.com/@tenkenh/video/...',
     servers: [
       server(1101, 'View TikTok siêu nhanh', 80, [1000, 10_000_000], '1.000.000 / ngày', NO_WARRANTY, { tags: ['Hot'] }),
@@ -190,6 +203,7 @@ const tiktok: CategorySeed[] = [
     id: 12,
     slug: 'tang-tim-video',
     name: 'Tăng Tim Video',
+    codePrefix: 'tttim',
     linkPlaceholder: 'https://www.tiktok.com/@tenkenh/video/...',
     servers: [
       server(1201, 'Tim giá rẻ', 5400, [50, 100_000], '10.000 / ngày', NO_WARRANTY),
@@ -201,6 +215,7 @@ const tiktok: CategorySeed[] = [
     id: 13,
     slug: 'tang-theo-doi',
     name: 'Tăng Theo Dõi',
+    codePrefix: 'ttsub',
     linkPlaceholder: 'https://www.tiktok.com/@tenkenh',
     servers: [
       server(1301, 'Theo dõi giá rẻ', 21_000, [50, 100_000], '5.000 / ngày', NO_WARRANTY),
@@ -212,6 +227,7 @@ const tiktok: CategorySeed[] = [
     id: 14,
     slug: 'tang-binh-luan',
     name: 'Tăng Bình Luận',
+    codePrefix: 'ttcmt',
     formType: 'comment',
     linkPlaceholder: 'https://www.tiktok.com/@tenkenh/video/...',
     servers: [server(1401, 'Bình luận theo nội dung', 290_000, [5, 1000], '300 / ngày', 'Bình luận chạy theo thứ tự các dòng bạn nhập.')],
@@ -220,6 +236,7 @@ const tiktok: CategorySeed[] = [
     id: 15,
     slug: 'tang-chia-se',
     name: 'Tăng Chia Sẻ, Lưu Video',
+    codePrefix: 'ttshare',
     linkPlaceholder: 'https://www.tiktok.com/@tenkenh/video/...',
     servers: [
       server(1501, 'Chia sẻ video', 900, [100, 500_000], '100.000 / ngày', NO_WARRANTY),
@@ -230,6 +247,7 @@ const tiktok: CategorySeed[] = [
     id: 16,
     slug: 'tang-mat-live',
     name: 'Tăng Mắt Live',
+    codePrefix: 'ttlive',
     formType: 'livestream',
     linkPlaceholder: 'https://www.tiktok.com/@tenkenh/live',
     notes: [{ tone: 'guide', text: 'Đặt đơn khi phiên live đã bắt đầu. Mắt lên sau 1 đến 5 phút.' }],
@@ -245,6 +263,7 @@ const instagram: CategorySeed[] = [
     id: 21,
     slug: 'tang-like',
     name: 'Tăng Lượt Thích',
+    codePrefix: 'iglike',
     linkPlaceholder: 'https://www.instagram.com/p/...',
     servers: [
       server(2101, 'Like Instagram giá rẻ', 1800, [50, 200_000], '50.000 / ngày', NO_WARRANTY),
@@ -255,6 +274,7 @@ const instagram: CategorySeed[] = [
     id: 22,
     slug: 'tang-theo-doi',
     name: 'Tăng Theo Dõi',
+    codePrefix: 'igsub',
     linkPlaceholder: 'https://www.instagram.com/tentaikhoan/',
     notes: [{ tone: 'guide', text: 'Tắt chế độ tài khoản riêng tư trước khi đặt đơn.' }],
     servers: [
@@ -267,6 +287,7 @@ const instagram: CategorySeed[] = [
     id: 23,
     slug: 'tang-binh-luan',
     name: 'Tăng Bình Luận',
+    codePrefix: 'igcmt',
     formType: 'comment',
     linkPlaceholder: 'https://www.instagram.com/p/...',
     servers: [server(2301, 'Bình luận theo nội dung', 260_000, [5, 1000], '300 / ngày', 'Bình luận chạy theo thứ tự các dòng bạn nhập.')],
@@ -275,6 +296,7 @@ const instagram: CategorySeed[] = [
     id: 24,
     slug: 'tang-view',
     name: 'Tăng View Reels, Story',
+    codePrefix: 'igview',
     linkPlaceholder: 'https://www.instagram.com/reel/...',
     servers: [
       server(2401, 'View Reels', 120, [500, 5_000_000], '500.000 / ngày', NO_WARRANTY),
@@ -288,6 +310,7 @@ const youtube: CategorySeed[] = [
     id: 31,
     slug: 'tang-view-video',
     name: 'Tăng View Video',
+    codePrefix: 'ytview',
     linkPlaceholder: 'https://www.youtube.com/watch?v=...',
     servers: [
       server(3101, 'View YouTube bảo hành', 28_000, [500, 1_000_000], '5.000 / ngày', REFILL, { warrantyDays: 30, tags: ['Hot'] }),
@@ -298,6 +321,7 @@ const youtube: CategorySeed[] = [
     id: 32,
     slug: 'tang-view-shorts',
     name: 'Tăng View Shorts',
+    codePrefix: 'ytshort',
     linkPlaceholder: 'https://www.youtube.com/shorts/...',
     servers: [server(3201, 'View Shorts', 22_000, [500, 1_000_000], '20.000 / ngày', NO_WARRANTY)],
   },
@@ -305,6 +329,7 @@ const youtube: CategorySeed[] = [
     id: 33,
     slug: 'tang-like',
     name: 'Tăng Like Video, Shorts',
+    codePrefix: 'ytlike',
     linkPlaceholder: 'https://www.youtube.com/watch?v=...',
     servers: [
       server(3301, 'Like video', 13_500, [50, 100_000], '10.000 / ngày', NO_WARRANTY),
@@ -315,6 +340,7 @@ const youtube: CategorySeed[] = [
     id: 34,
     slug: 'tang-dang-ky-kenh',
     name: 'Tăng Đăng Ký Kênh',
+    codePrefix: 'ytsub',
     linkPlaceholder: 'https://www.youtube.com/@tenkenh',
     notes: [{ tone: 'guide', text: 'Để công khai số người đăng ký để hệ thống đếm được số ban đầu.' }],
     servers: [
@@ -326,6 +352,7 @@ const youtube: CategorySeed[] = [
     id: 35,
     slug: 'tang-binh-luan',
     name: 'Tăng Bình Luận',
+    codePrefix: 'ytcmt',
     formType: 'comment',
     linkPlaceholder: 'https://www.youtube.com/watch?v=...',
     servers: [server(3501, 'Bình luận theo nội dung', 350_000, [5, 500], '200 / ngày', 'Bình luận chạy theo thứ tự các dòng bạn nhập.')],
@@ -334,6 +361,7 @@ const youtube: CategorySeed[] = [
     id: 36,
     slug: 'tang-mat-live',
     name: 'Tăng Mắt Live',
+    codePrefix: 'ytlive',
     formType: 'livestream',
     linkPlaceholder: 'https://www.youtube.com/live/...',
     servers: [server(3601, 'Mắt live YouTube', 1300, [100, 20_000], 'Lên trong 5 phút', 'Dao động khoảng 10% so với số lượng đặt.')],
@@ -345,6 +373,7 @@ const telegram: CategorySeed[] = [
     id: 41,
     slug: 'tang-thanh-vien',
     name: 'Tăng Thành Viên Kênh, Nhóm',
+    codePrefix: 'tgsub',
     linkPlaceholder: 'https://t.me/tenkenh',
     notes: [{ tone: 'guide', text: 'Kênh hoặc nhóm phải công khai. Link mời riêng tư chỉ dùng được với server có ghi chú hỗ trợ.' }],
     servers: [
@@ -357,6 +386,7 @@ const telegram: CategorySeed[] = [
     id: 42,
     slug: 'tang-view-bai-viet',
     name: 'Tăng View Bài Viết',
+    codePrefix: 'tgview',
     linkPlaceholder: 'https://t.me/tenkenh/123',
     servers: [
       server(4201, 'View 1 bài viết', 100, [100, 1_000_000], '500.000 / ngày', NO_WARRANTY),
@@ -367,6 +397,7 @@ const telegram: CategorySeed[] = [
     id: 43,
     slug: 'tang-cam-xuc',
     name: 'Tăng Cảm Xúc Bài Viết',
+    codePrefix: 'tgreact',
     linkPlaceholder: 'https://t.me/tenkenh/123',
     servers: [server(4301, 'Cảm xúc tích cực ngẫu nhiên', 1700, [20, 100_000], '50.000 / ngày', 'Kênh phải bật tính năng cảm xúc.')],
   },
@@ -377,6 +408,7 @@ const twitter: CategorySeed[] = [
     id: 51,
     slug: 'tang-like',
     name: 'Tăng Lượt Thích',
+    codePrefix: 'xlike',
     linkPlaceholder: 'https://x.com/tentaikhoan/status/...',
     servers: [server(5101, 'Like bài đăng', 38_000, [50, 20_000], '2.000 / ngày', NO_WARRANTY)],
   },
@@ -384,6 +416,7 @@ const twitter: CategorySeed[] = [
     id: 52,
     slug: 'tang-theo-doi',
     name: 'Tăng Theo Dõi',
+    codePrefix: 'xsub',
     linkPlaceholder: 'https://x.com/tentaikhoan',
     servers: [
       server(5201, 'Theo dõi giá rẻ', 59_000, [50, 50_000], '1.000 / ngày', NO_WARRANTY),
@@ -394,6 +427,7 @@ const twitter: CategorySeed[] = [
     id: 53,
     slug: 'tang-view',
     name: 'Tăng View, Đăng Lại',
+    codePrefix: 'xview',
     linkPlaceholder: 'https://x.com/tentaikhoan/status/...',
     servers: [
       server(5301, 'View bài đăng', 160, [1000, 5_000_000], '1.000.000 / ngày', NO_WARRANTY),
@@ -407,6 +441,7 @@ const shopee: CategorySeed[] = [
     id: 81,
     slug: 'tang-view-video',
     name: 'Tăng View Video',
+    codePrefix: 'spview',
     linkPlaceholder: 'https://sv.shopee.vn/share-video/...',
     servers: [server(8101, 'View Shopee Video', 450, [1000, 1_000_000], '100.000 / ngày', NO_WARRANTY)],
   },
@@ -414,6 +449,7 @@ const shopee: CategorySeed[] = [
     id: 82,
     slug: 'tang-tim-san-pham',
     name: 'Tăng Tim Sản Phẩm',
+    codePrefix: 'sptim',
     linkPlaceholder: 'https://shopee.vn/ten-san-pham-i.123.456',
     servers: [server(8201, 'Tim sản phẩm', 19_000, [50, 10_000], '2.000 / ngày', NO_WARRANTY)],
   },
@@ -421,6 +457,7 @@ const shopee: CategorySeed[] = [
     id: 83,
     slug: 'tang-theo-doi-shop',
     name: 'Tăng Theo Dõi Shop',
+    codePrefix: 'spsub',
     linkPlaceholder: 'https://shopee.vn/tenshop',
     servers: [
       server(8301, 'Theo dõi shop giá rẻ', 24_000, [50, 50_000], '3.000 / ngày', NO_WARRANTY),
@@ -431,6 +468,7 @@ const shopee: CategorySeed[] = [
     id: 84,
     slug: 'tang-mat-live',
     name: 'Tăng Mắt Live',
+    codePrefix: 'splive',
     formType: 'livestream',
     linkPlaceholder: 'https://live.shopee.vn/share?session=...',
     notes: [{ tone: 'guide', text: 'Đặt đơn khi phiên live đã bắt đầu. Mắt lên sau 1 đến 5 phút.' }],
@@ -443,6 +481,7 @@ const lazada: CategorySeed[] = [
     id: 91,
     slug: 'tang-theo-doi-shop',
     name: 'Tăng Theo Dõi Shop',
+    codePrefix: 'lzsub',
     linkPlaceholder: 'https://www.lazada.vn/shop/tenshop',
     servers: [server(9101, 'Theo dõi shop Lazada', 38_000, [50, 20_000], '1.000 / ngày', REFILL, { warrantyDays: 15 })],
   },
@@ -453,6 +492,7 @@ const threads: CategorySeed[] = [
     id: 61,
     slug: 'tang-like',
     name: 'Tăng Lượt Thích',
+    codePrefix: 'thlike',
     linkPlaceholder: 'https://www.threads.net/@tentaikhoan/post/...',
     servers: [
       server(6101, 'Like Threads', 16_500, [20, 20_000], '5.000 / ngày', NO_WARRANTY),
@@ -463,6 +503,7 @@ const threads: CategorySeed[] = [
     id: 62,
     slug: 'tang-theo-doi',
     name: 'Tăng Theo Dõi',
+    codePrefix: 'thsub',
     linkPlaceholder: 'https://www.threads.net/@tentaikhoan',
     servers: [server(6201, 'Theo dõi Threads', 42_000, [50, 50_000], '3.000 / ngày', REFILL, { warrantyDays: 30, tags: ['Hot'] })],
   },
@@ -470,6 +511,7 @@ const threads: CategorySeed[] = [
     id: 63,
     slug: 'tang-dang-lai',
     name: 'Tăng Đăng Lại',
+    codePrefix: 'thshare',
     linkPlaceholder: 'https://www.threads.net/@tentaikhoan/post/...',
     servers: [server(6301, 'Đăng lại Threads', 48_000, [20, 5000], '500 / ngày', NO_WARRANTY)],
   },
@@ -480,6 +522,7 @@ const trafficWeb: CategorySeed[] = [
     id: 101,
     slug: 'tang-traffic',
     name: 'Tăng Traffic Website',
+    codePrefix: 'traffic',
     linkPlaceholder: 'https://tenmiencuaban.vn/',
     notes: [{ tone: 'guide', text: 'Gắn công cụ đo lượt truy cập trước khi đặt đơn để đối chiếu số liệu.' }],
     servers: [
@@ -494,6 +537,7 @@ const kwai: CategorySeed[] = [
     id: 111,
     slug: 'tang-tim-video',
     name: 'Tăng Tim Video',
+    codePrefix: 'kwtim',
     linkPlaceholder: 'https://www.kwai.com/@tenkenh/video/...',
     servers: [server(11_101, 'Tim video Kwai', 11_000, [50, 50_000], '5.000 / ngày', NO_WARRANTY)],
   },
@@ -501,6 +545,7 @@ const kwai: CategorySeed[] = [
     id: 112,
     slug: 'tang-theo-doi',
     name: 'Tăng Theo Dõi',
+    codePrefix: 'kwsub',
     linkPlaceholder: 'https://www.kwai.com/@tenkenh',
     servers: [server(11_201, 'Theo dõi Kwai', 26_000, [50, 50_000], '3.000 / ngày', REFILL, { warrantyDays: 30 })],
   },
@@ -511,6 +556,7 @@ const soundcloud: CategorySeed[] = [
     id: 71,
     slug: 'tang-luot-nghe',
     name: 'Tăng Lượt Nghe',
+    codePrefix: 'scplay',
     linkPlaceholder: 'https://soundcloud.com/tennghesi/tenbai',
     servers: [server(7101, 'Lượt nghe', 90, [1000, 10_000_000], '500.000 / ngày', NO_WARRANTY)],
   },
@@ -518,6 +564,7 @@ const soundcloud: CategorySeed[] = [
     id: 72,
     slug: 'tang-luot-thich',
     name: 'Tăng Lượt Thích',
+    codePrefix: 'sclike',
     linkPlaceholder: 'https://soundcloud.com/tennghesi/tenbai',
     servers: [server(7201, 'Like bài hát', 21_000, [20, 20_000], '3.000 / ngày', NO_WARRANTY)],
   },
@@ -525,6 +572,7 @@ const soundcloud: CategorySeed[] = [
     id: 73,
     slug: 'tang-theo-doi',
     name: 'Tăng Theo Dõi',
+    codePrefix: 'scsub',
     linkPlaceholder: 'https://soundcloud.com/tennghesi',
     servers: [server(7301, 'Theo dõi nghệ sĩ', 29_000, [20, 20_000], '2.000 / ngày', REFILL, { warrantyDays: 30 })],
   },

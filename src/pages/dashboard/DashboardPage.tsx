@@ -2,6 +2,7 @@ import { PageHeader } from '@/components/layout/PageHeader'
 import { GuestCard } from '@/components/shared/GuestCard'
 import { useAuth } from '@/hooks/use-auth'
 import { AnnouncementList } from './AnnouncementList'
+import { AnnouncementPopup } from './AnnouncementPopup'
 import { FaqList } from './FaqList'
 import { PlatformGrid } from './PlatformGrid'
 import { ProfileCard } from './ProfileCard'
@@ -40,6 +41,7 @@ export function DashboardPage() {
           </div>
         </div>
       </div>
+      <AnnouncementPopup />
     </>
   )
 }

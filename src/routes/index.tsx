@@ -52,6 +52,10 @@ export const router = createBrowserRouter([
             lazy: async () => ({ Component: (await import('@/pages/deposit/DepositPage')).DepositPage }),
           },
           {
+            path: paths.invoice(':code'),
+            lazy: async () => ({ Component: (await import('@/pages/deposit/InvoicePage')).InvoicePage }),
+          },
+          {
             path: paths.orderHistory,
             lazy: async () => ({ Component: (await import('@/pages/history/OrderHistoryPage')).OrderHistoryPage }),
           },

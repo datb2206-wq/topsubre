@@ -1,173 +1,222 @@
-import { EyeIcon } from '@phosphor-icons/react'
+import { GlobeIcon, PlugsConnectedIcon } from '@phosphor-icons/react'
 import { useState } from 'react'
-import { type Column, DataTable, fluidColumn } from '@/components/shared/DataTable'
+import { CodeBadge } from '@/components/list/CodeBadge'
+import { ExcelButton, FilterBar, FilterSearch, FilterSelect, PeriodFilter, RefreshButton, SortFilter } from '@/components/list/FilterBar'
+import { RecordList } from '@/components/list/RecordList'
+import { type Column, fluidColumn } from '@/components/list/RecordTable'
+import { MetaLine, type RowContent } from '@/components/list/RowLayout'
 import { Money } from '@/components/shared/Money'
 import { PlatformIcon } from '@/components/shared/PlatformIcon'
 import { StatusBadge } from '@/components/ui/Badge'
-import { SearchInput } from '@/components/ui/SearchInput'
-import { orderStatusLabels } from '@/config/labels'
+import { CopyButton } from '@/components/ui/CopyButton'
+import { orderStatusOptions } from '@/config/filters'
+import { orderSourceLabels, orderStatusLabels } from '@/config/labels'
+import { useCatalog } from '@/hooks/use-catalog'
+import { useExcelExport } from '@/hooks/use-excel-export'
+import { useListParams } from '@/hooks/use-list-params'
 import { useOrders } from '@/hooks/use-orders'
-import { usePageParam } from '@/hooks/use-page-param'
-import { cn } from '@/lib/cn'
-import { formatDateTime } from '@/lib/format'
-import type { Order, OrderStatus } from '@/types'
-import { OrderDetailModal } from './OrderDetailModal'
+import { fetchAll } from '@/lib/fetch-all'
+import { formatDateTime, formatTime } from '@/lib/format'
+import { orderService } from '@/services/orders'
+import type { Order, OrderQuery, OrderSource, OrderStatus } from '@/types'
+import { orderSheet } from './order-sheet'
+import { OrderDetail } from './OrderDetail'
 import { OrderLink } from './OrderLink'
-import { OrderProgress } from './OrderProgress'
-import { useOrderFilters } from './use-order-filters'
+import { OrderCount, OrderProgressBar } from './OrderProgress'
+import { SelectionBar } from './SelectionBar'
 
-const statusTabs: Array<{ status: OrderStatus | undefined; label: string }> = [
-  { status: undefined, label: 'Tất cả' },
-  { status: 'running', label: orderStatusLabels.running.label },
-  { status: 'completed', label: orderStatusLabels.completed.label },
-  { status: 'cancelled', label: orderStatusLabels.cancelled.label },
-  { status: 'error', label: orderStatusLabels.error.label },
-]
+const PAGE_SIZES = [12, 24, 48, 96]
 
-function OrderPrice({ order }: { order: Order }) {
+const sourceIcons = { web: GlobeIcon, api: PlugsConnectedIcon }
+
+const isOrderStatus = (value: string): value is OrderStatus => Object.hasOwn(orderStatusLabels, value)
+
+function OrderCode({ code }: { code: string }) {
+  return (
+    <CodeBadge>
+      {code}
+      <CopyButton isInline value={code} label="mã đơn" />
+    </CodeBadge>
+  )
+}
+
+function OrderSourceLabel({ source }: { source: OrderSource }) {
+  const SourceIcon = sourceIcons[source]
   return (
     <>
-      <span className="font-semibold whitespace-nowrap text-ink">
-        <Money value={order.total} />
-      </span>
-      {order.refunded > 0 && (
-        <span className="block text-xs whitespace-nowrap text-ink-3">
-          Hoàn <Money value={order.refunded} />
-        </span>
-      )}
+      <SourceIcon size={13} aria-hidden />
+      {orderSourceLabels[source]}
     </>
   )
 }
 
 /** Danh sách đơn kèm bộ lọc. Truyền categoryId để chỉ xem đơn của một dịch vụ. */
 export function OrderHistory({ categoryId }: { categoryId?: number }) {
-  const { status, search, setStatus, setSearch } = useOrderFilters()
-  const [page, setPage] = usePageParam()
-  const query = useOrders({ status, search: search.trim(), categoryId, page })
-  // Giữ đơn vừa xem khi đóng, để hộp thoại không bị trống trong lúc mờ dần.
-  const [selected, setSelected] = useState<Order | null>(null)
-  const [isDetailOpen, setIsDetailOpen] = useState(false)
+  const list = useListParams(PAGE_SIZES)
+  const { data: platforms } = useCatalog()
+  const [selected, setSelected] = useState<ReadonlyMap<number, Order>>(new Map())
+  const excel = useExcelExport({ fileName: 'don-hang', sheetName: 'Đơn hàng', columns: orderSheet })
 
-  function openDetail(order: Order) {
-    setSelected(order)
-    setIsDetailOpen(true)
+  const status = list.get('trang-thai')
+  const orderQuery: OrderQuery = {
+    ...list.query,
+    status: isOrderStatus(status) ? status : undefined,
+    categoryId: categoryId ?? (Number(list.get('dich-vu')) || undefined),
+    ids: list.get('id').trim() || undefined,
+  }
+  const query = useOrders(orderQuery)
+
+  const categoryOptions = (platforms ?? []).flatMap((platform) =>
+    platform.categories.map((category) => ({ value: String(category.id), label: `${platform.name} - ${category.name}` })),
+  )
+
+  function toggle(order: Order) {
+    const next = new Map(selected)
+    if (!next.delete(order.id)) next.set(order.id, order)
+    setSelected(next)
   }
 
-  const detailButton = (order: Order) => (
-    <button
-      type="button"
-      onClick={() => openDetail(order)}
-      aria-label={`Xem chi tiết đơn ${order.code}`}
-      className="inline-grid size-9 cursor-pointer place-items-center rounded-lg bg-primary/10 text-primary-ink transition-colors hover:bg-primary hover:text-white"
-    >
-      <EyeIcon size={18} aria-hidden />
-    </button>
+  const checkbox = (order: Order) => (
+    // Ô chọn nhỏ nên cho vùng bấm rộng thêm ra xung quanh.
+    <label className="-m-2 inline-flex cursor-pointer p-2">
+      <input
+        type="checkbox"
+        aria-label={`Chọn đơn #${order.id}`}
+        checked={selected.has(order.id)}
+        onChange={() => toggle(order)}
+        className="size-4 cursor-pointer accent-strong"
+      />
+    </label>
   )
+
+  const renderRow = (order: Order): RowContent => ({
+    icon: orderStatusLabels[order.status].icon,
+    tone: orderStatusLabels[order.status].tone,
+    title: (
+      <span className="flex flex-wrap items-center gap-x-[7px]">
+        {checkbox(order)}
+        Đơn #{order.id}
+        <span className="text-[13px] font-medium text-ink-3">{order.category.name}</span>
+      </span>
+    ),
+    meta: (
+      <MetaLine>
+        <OrderCode code={order.code} />
+        <OrderLink link={order.link} />
+        <OrderSourceLabel source={order.source} />
+        <time dateTime={order.createdAt}>{formatTime(order.createdAt)}</time>
+      </MetaLine>
+    ),
+    side: (
+      <>
+        <OrderProgressBar order={order} className="w-full @4xl/rows:ml-5 @4xl/rows:w-auto @4xl/rows:flex-1" />
+        <span className="@4xl/rows:min-w-[146px] @4xl/rows:pl-5 @4xl/rows:text-right">
+          <OrderCount order={order} />
+        </span>
+        <span className="text-[15px] font-bold whitespace-nowrap text-ink @4xl/rows:min-w-[124px] @4xl/rows:pl-4 @4xl/rows:text-right">
+          <Money value={order.total} />
+        </span>
+        <span className="@max-4xl/rows:ml-auto @4xl/rows:flex @4xl/rows:w-[143px] @4xl/rows:justify-end">
+          <StatusBadge status={orderStatusLabels[order.status]} />
+        </span>
+      </>
+    ),
+  })
 
   const columns: Column<Order>[] = [
     {
-      header: 'Mã đơn',
+      header: 'Đơn hàng',
+      cell: (order) => (
+        <span className="flex items-center gap-2.5">
+          {checkbox(order)}
+          <span>
+            <span className="block font-semibold text-ink">#{order.id}</span>
+            <span className="mt-0.5 -ml-1.5 block">
+              <OrderCode code={order.code} />
+            </span>
+          </span>
+        </span>
+      ),
+    },
+    {
+      header: 'Dịch vụ',
+      className: fluidColumn,
+      cell: (order) => (
+        <span className="flex items-center gap-3">
+          <PlatformIcon slug={order.platform.slug} size={32} />
+          <span className="min-w-0">
+            <span className="block truncate font-semibold text-ink">{order.category.name}</span>
+            <span className="flex text-[13px] font-normal text-ink-3">
+              <OrderLink link={order.link} />
+            </span>
+          </span>
+        </span>
+      ),
+    },
+    {
+      header: 'Tiến độ',
       cell: (order) => (
         <>
-          <span className="font-semibold text-ink">{order.code}</span>
-          <time dateTime={order.createdAt} className="block text-xs whitespace-nowrap text-ink-3">
-            {formatDateTime(order.createdAt)}
-          </time>
+          <OrderCount order={order} />
+          <OrderProgressBar order={order} className="mt-1.5" />
         </>
       ),
     },
     {
-      header: 'Dịch vụ / Link',
-      className: fluidColumn,
+      header: 'Thành tiền',
+      className: 'text-right',
       cell: (order) => (
-        <div className="flex items-center gap-3">
-          <PlatformIcon slug={order.platform.slug} size={34} />
-          <div className="min-w-0">
-            <p className="truncate font-semibold text-ink">
-              {order.category.name}
-              <span className="ml-2 rounded bg-ink-3/10 px-1.5 py-0.5 text-[11px] text-ink-3" title={order.server.name}>
-                Server {order.server.id}
-              </span>
-            </p>
-            <OrderLink link={order.link} />
-          </div>
-        </div>
+        <span className="font-bold whitespace-nowrap text-ink">
+          <Money value={order.total} />
+        </span>
       ),
     },
-    { header: 'Tiến độ', cell: (order) => <OrderProgress order={order} />, className: 'min-w-40' },
-    { header: 'Thành tiền', cell: (order) => <OrderPrice order={order} /> },
     { header: 'Trạng thái', cell: (order) => <StatusBadge status={orderStatusLabels[order.status]} /> },
-    { header: 'Chi tiết', cell: detailButton, className: 'text-center' },
+    { header: 'Ngày tạo', cell: (order) => <span className="text-[13px] font-normal whitespace-nowrap">{formatDateTime(order.createdAt)}</span> },
   ]
 
   return (
-    <>
-      <div className="mb-4 flex gap-3 max-xl:flex-col xl:items-center xl:justify-between">
-        <div role="group" aria-label="Lọc theo trạng thái" className="flex flex-wrap gap-2">
-          {statusTabs.map((tab) => {
-            const isActive = tab.status === status
-            const count = query.data?.counts[tab.status ?? 'all']
-            return (
-              <button
-                key={tab.label}
-                type="button"
-                aria-pressed={isActive}
-                onClick={() => setStatus(tab.status)}
-                className={cn(
-                  'inline-flex h-9 cursor-pointer items-center gap-2 rounded-full px-3.5 text-[13px] font-semibold transition-colors',
-                  isActive ? 'bg-primary text-white' : 'bg-ink-3/8 text-ink-2 hover:bg-primary/15 hover:text-primary-ink',
-                )}
-              >
-                {tab.label}
-                {count !== undefined && (
-                  <span className={cn('rounded-full px-1.5 py-0.5 text-[11px] leading-none', isActive ? 'bg-white/25' : 'bg-ink-3/12')}>
-                    {count}
-                  </span>
-                )}
-              </button>
-            )
-          })}
-        </div>
-        <SearchInput value={search} onSearch={setSearch} placeholder="Tìm theo mã đơn hoặc link" className="xl:w-72" />
-      </div>
-
-      <DataTable
-        query={query}
-        columns={columns}
-        unit="đơn"
-        emptyTitle={search || status ? 'Không có đơn nào khớp bộ lọc' : 'Chưa có đơn hàng nào'}
-        onPageChange={setPage}
-        renderCard={(order) => (
+    <div className="space-y-6">
+      <FilterBar
+        actions={
           <>
-            <div className="flex items-start gap-3">
-              <PlatformIcon slug={order.platform.slug} size={36} />
-              <div className="min-w-0 flex-1">
-                <div className="flex items-start justify-between gap-2">
-                  <p className="text-sm font-semibold text-ink">{order.category.name}</p>
-                  <StatusBadge status={orderStatusLabels[order.status]} />
-                </div>
-                <p className="text-xs text-ink-3">
-                  {order.code} · {formatDateTime(order.createdAt)}
-                </p>
-              </div>
-            </div>
-            <div className="mt-3">
-              <OrderLink link={order.link} />
-            </div>
-            <div className="mt-3">
-              <OrderProgress order={order} />
-            </div>
-            <div className="mt-3 flex items-center justify-between border-t border-line/70 pt-3 text-sm">
-              <div>
-                <OrderPrice order={order} />
-              </div>
-              {detailButton(order)}
-            </div>
+            <RefreshButton query={query} />
+            <ExcelButton
+              isLoading={excel.isPending}
+              disabled={!query.data?.total}
+              onClick={() => excel.mutate(() => fetchAll(orderService.list, orderQuery))}
+            />
           </>
-        )}
+        }
+      >
+        <PeriodFilter list={list} />
+        <FilterSelect list={list} filter="trang-thai" label="Trạng thái" options={orderStatusOptions} />
+        <SortFilter list={list} />
+        {categoryId === undefined && <FilterSelect list={list} filter="dich-vu" label="Dịch vụ" options={categoryOptions} />}
+        <FilterSearch list={list} filter="ma" label="Mã đơn" placeholder="Mã đơn (nhiều mã: cách nhau dấu phẩy)" />
+        <FilterSearch list={list} filter="id" label="ID đơn" placeholder="ID đơn (nhiều ID: cách nhau dấu phẩy)" />
+      </FilterBar>
+      <RecordList
+        list={list}
+        query={query}
+        unit="đơn"
+        emptyTitle="Chưa có đơn hàng nào"
+        search={{ filter: 'tim', placeholder: 'Tìm mã đơn, link...' }}
+        renderRow={renderRow}
+        renderDetail={(order) => <OrderDetail order={order} />}
+        getLabel={(order) => `đơn #${order.id}`}
+        columns={columns}
+        summary={
+          selected.size > 0 && (
+            <SelectionBar
+              orders={[...selected.values()]}
+              onSelectPage={() => setSelected(new Map([...selected, ...(query.data?.items ?? []).map((order) => [order.id, order] as const)]))}
+              onExport={() => excel.mutate(() => Promise.resolve([...selected.values()]))}
+              onClear={() => setSelected(new Map())}
+            />
+          )
+        }
       />
-
-      <OrderDetailModal order={selected} isOpen={isDetailOpen} onClose={() => setIsDetailOpen(false)} />
-    </>
+    </div>
   )
 }

@@ -33,8 +33,8 @@ export const mainNav: NavItem[] = [
     to: paths.orderHistory,
     icon: ClockCounterClockwiseIcon,
     children: [
-      { label: 'Lịch sử đơn hàng', to: paths.orderHistory },
       { label: 'Lịch sử tài khoản', to: paths.accountHistory },
+      { label: 'Lịch sử đơn hàng', to: paths.orderHistory },
     ],
   },
   { label: 'Danh sách dịch vụ', to: paths.services, icon: PackageIcon },

@@ -1,0 +1,60 @@
+import { CaretRightIcon, CodeIcon, type Icon, PackageIcon, PlusCircleIcon, ReceiptIcon, ShieldStarIcon } from '@phosphor-icons/react'
+import { Link } from 'react-router'
+import { paths } from '@/config/paths'
+import { cn } from '@/lib/cn'
+import { accountCardClass } from './account-styles'
+
+interface Shortcut {
+  label: string
+  to: string
+  icon: Icon
+  iconClassName: string
+}
+
+const shortcuts: Shortcut[] = [
+  { label: 'Nạp tiền', to: paths.deposit, icon: PlusCircleIcon, iconClassName: 'bg-primary/12 text-green-600 dark:text-green-400' },
+  { label: 'Lịch sử đơn hàng', to: paths.orderHistory, icon: PackageIcon, iconClassName: 'bg-blue-500/12 text-blue-600 dark:text-blue-400' },
+  { label: 'Lịch sử giao dịch', to: paths.accountHistory, icon: ReceiptIcon, iconClassName: 'bg-amber-500/16 text-amber-600 dark:text-amber-400' },
+  { label: 'Tài liệu API', to: paths.apiDocs, icon: CodeIcon, iconClassName: 'bg-violet-500/12 text-violet-600 dark:text-violet-400' },
+]
+
+const tips = [
+  'Không chia sẻ mật khẩu và API Key.',
+  'Đổi API Key nếu nghi bị lộ.',
+  'Liên kết Telegram để nhận thông báo kịp thời.',
+]
+
+/** Cột phải của trang tài khoản. */
+export function AccountSidebar() {
+  return (
+    <div className="space-y-5">
+      <section className={cn(accountCardClass, 'sm:pb-4')}>
+        <h2 className="text-base leading-6 font-bold text-ink">Lối tắt</h2>
+        <ul className="mt-2">
+          {shortcuts.map(({ label, to, icon: ShortcutIcon, iconClassName }) => (
+            <li key={to}>
+              <Link to={to} className="group flex items-center gap-3 py-[9px] text-[15px] font-semibold text-ink transition-colors hover:text-primary-ink">
+                <span aria-hidden className={cn('grid size-10 shrink-0 place-items-center rounded-xl', iconClassName)}>
+                  <ShortcutIcon size={19} weight="duotone" />
+                </span>
+                <span className="flex-1">{label}</span>
+                <CaretRightIcon size={15} aria-hidden className="text-ink-3 transition-transform group-hover:translate-x-0.5" />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section className={accountCardClass}>
+        <h2 className="flex items-center gap-2 text-base leading-6 font-bold text-ink">
+          <ShieldStarIcon size={18} weight="duotone" aria-hidden className="text-primary" />
+          Giữ tài khoản an toàn
+        </h2>
+        <ul className="mt-1.5 list-disc space-y-1.5 pl-5 text-sm leading-[23px] font-normal text-ink-3">
+          {tips.map((tip) => (
+            <li key={tip}>{tip}</li>
+          ))}
+        </ul>
+      </section>
+    </div>
+  )
+}

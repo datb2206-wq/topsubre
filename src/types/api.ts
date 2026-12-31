@@ -10,7 +10,20 @@ export interface Paginated<T> {
   total: number
 }
 
-export interface PageQuery {
+export type SortOrder = 'newest' | 'oldest'
+
+/** Tham số chung của mọi danh sách có phân trang. */
+export interface ListQuery {
   page?: number
+  /** Tối đa 100. */
   pageSize?: number
+  /** Tìm trong mã, nội dung hoặc link, khớp một phần cũng tính. */
+  search?: string
+  /** Một hoặc nhiều mã, cách nhau bằng dấu phẩy, khớp một phần cũng tính. */
+  codes?: string
+  /** Xếp theo thời gian tạo. Không gửi thì mới nhất trước. */
+  sort?: SortOrder
+  /** ISO 8601. Lấy từ `from` trở đi và trước `to`. */
+  from?: string
+  to?: string
 }

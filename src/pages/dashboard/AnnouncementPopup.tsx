@@ -31,7 +31,7 @@ export function AnnouncementPopup() {
       title="Thông báo"
       icon={BellRingingIcon}
       footer={
-        <Button pill className="h-[42px] px-5 text-base tracking-wide" onClick={() => dismiss(popup.id)}>
+        <Button pill size="popup" onClick={() => dismiss(popup.id)}>
           Đã hiểu
         </Button>
       }

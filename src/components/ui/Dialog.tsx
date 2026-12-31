@@ -43,7 +43,7 @@ function Dialog({ isOpen, onClose, labelledBy, label, className, children }: Dia
         // Bấm vào lớp phủ thì target chính là thẻ dialog.
         if (event.target === event.currentTarget) onClose()
       }}
-      className={cn('dialog bg-surface p-0 text-ink-2', className)}
+      className={cn('dialog p-0 text-ink-2', className)}
     >
       {children}
     </dialog>
@@ -69,7 +69,7 @@ export function Modal({ isOpen, onClose, title, icon: TitleIcon, size = 'md', fo
       isOpen={isOpen}
       onClose={onClose}
       labelledBy={titleId}
-      className={cn('m-auto w-[calc(100%-1.5rem)] rounded-[20px] shadow-2xl', modalWidths[size])}
+      className={cn('m-auto w-[calc(100%-1.5rem)] rounded-[20px] bg-surface shadow-2xl', modalWidths[size])}
     >
       {/* Nhận focus khi mở, để nút Đóng không bị viền sáng ngay từ đầu. */}
       <div tabIndex={-1} className="flex max-h-[85dvh] flex-col outline-none">
@@ -87,7 +87,7 @@ export function Modal({ isOpen, onClose, title, icon: TitleIcon, size = 'md', fo
             <XIcon size={18} weight="bold" aria-hidden />
           </button>
         </header>
-        <div className="overflow-y-auto p-5 sm:px-6">{children}</div>
+        <div className="overflow-y-auto p-5 sm:p-6">{children}</div>
         {footer && (
           <footer className="flex flex-wrap justify-end gap-2.5 border-t border-line/70 bg-surface-2 px-5 py-4 sm:px-6">{footer}</footer>
         )}
@@ -110,7 +110,7 @@ export function Drawer({ isOpen, onClose, label, children }: DrawerProps) {
       isOpen={isOpen}
       onClose={onClose}
       label={label}
-      className="dialog-drawer m-0 h-dvh max-h-none w-72 max-w-[85vw] shadow-2xl"
+      className="dialog-drawer m-0 h-dvh max-h-none w-72 max-w-[85vw] bg-chrome shadow-2xl"
     >
       <div tabIndex={-1} className="flex h-full flex-col outline-none">
         {children}

@@ -50,9 +50,7 @@ export function OrderPage() {
           // Đổi danh mục thì dựng lại form, để không giữ link và server của danh mục cũ.
           <CreateOrder key={category.id} detail={data} />
         ) : user ? (
-          <section className="rounded-xl border border-primary/25 bg-surface p-4 sm:p-6">
-            <OrderHistory categoryId={category.id} />
-          </section>
+          <OrderHistory key={category.id} categoryId={category.id} />
         ) : (
           <GuestCard />
         )}

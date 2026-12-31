@@ -1,5 +1,6 @@
 import { PulseIcon } from '@phosphor-icons/react'
 import { Link } from 'react-router'
+import { ToneIcon } from '@/components/list/ToneIcon'
 import { Money } from '@/components/shared/Money'
 import { Card } from '@/components/ui/Card'
 import { SkeletonRows } from '@/components/ui/Skeleton'
@@ -34,14 +35,12 @@ export function RecentActivity() {
       ) : (
         <ul className="grid gap-x-4 lg:grid-cols-2">
           {data.items.map((item) => {
-            const { label, icon: TypeIcon, className } = transactionTypes[item.type]
+            const { label, icon, tone } = transactionTypes[item.type]
             return (
               <li key={item.id} className="flex items-center gap-3 rounded-xl px-3 py-[7px] transition-colors hover:bg-primary/5">
-                <span className={cn('grid size-10 shrink-0 place-items-center rounded-xl', className)}>
-                  <TypeIcon size={20} weight="duotone" aria-hidden />
-                </span>
+                <ToneIcon icon={icon} tone={tone} />
                 <div className="min-w-0 flex-1">
-                  <p className="line-clamp-2 text-sm leading-snug font-semibold text-ink">{item.description}</p>
+                  <p className="line-clamp-2 text-sm leading-snug font-semibold break-words text-ink">{item.description}</p>
                   <p className="text-xs text-ink-3">
                     {label} · {formatRelativeTime(item.createdAt)}
                   </p>

@@ -3,6 +3,8 @@
  * với cùng đường dẫn, tham số và dữ liệu trả về. File này không nằm trong bản build
  * khi VITE_USE_MOCK=false.
  */
+import { site } from '@/config/site'
+import { validateDepositAmount } from '@/lib/deposit-rules'
 import { parseComments, validateLink, validateQuantity } from '@/lib/order-rules'
 import { calcOrderTotal } from '@/lib/pricing'
 import type {
@@ -11,23 +13,31 @@ import type {
   CatalogPlatform,
   CategoryDetail,
   ChangePasswordInput,
+  CreateDepositInput,
   CreateOrderInput,
   DashboardSummary,
+  Deposit,
   DepositInfo,
+  DepositInvoice,
   LoginInput,
   Order,
-  OrderList,
   OrderStatus,
   Paginated,
   Post,
   PostSummary,
   PriceListGroup,
   RegisterInput,
+  TelegramConnect,
+  TelegramStatus,
+  Transaction,
+  TwoFactorCodeInput,
+  TwoFactorSetup,
   UpdateProfileInput,
   User,
 } from '@/types'
+import { codeFromId } from './code'
 import { banners, faqs, terms } from './data/content'
-import { bankAccounts, depositNotes, minDeposit } from './data/payments'
+import { depositMethods, depositNotes } from './data/payments'
 import {
   type Account,
   accounts,
@@ -37,13 +47,14 @@ import {
   createApiKey,
   demoAccount,
   findServer,
+  insertDeposit,
   insertOrder,
   platforms,
   posts,
   servers,
+  settleDeposits,
   summarizeCategory,
   summarizePlatform,
-  transferContentOf,
 } from './db'
 
 interface MockRequest {
@@ -82,22 +93,58 @@ function requireAccount(): Account {
   const userId = sessionStorage.getItem(SESSION_KEY)
   if (userId === LOGGED_OUT) throw new MockError(401, 'Vui lòng đăng nhập để tiếp tục')
   // Tài khoản mới đăng ký mất khi tải lại trang, lúc đó quay về tài khoản mẫu.
-  return accounts.find((account) => String(account.user.id) === userId) ?? demoAccount
+  const account = accounts.find((item) => String(item.user.id) === userId) ?? demoAccount
+  settleDeposits(account)
+  return account
 }
 
-function paginate<T>(items: T[], query: URLSearchParams): Paginated<T> {
+// --- Lọc và phân trang ---
+
+interface ListRules<T> {
+  codeOf: (item: T) => string
+  /** Các đoạn chữ mà ô tìm kiếm sẽ dò. */
+  textOf: (item: T) => string[]
+}
+
+/** Tách "a, b c" thành ["a", "b", "c"], bỏ phần trống. */
+const splitTerms = (text: string | null) => (text ?? '').toLowerCase().split(/[\s,;]+/).filter(Boolean)
+
+const includesAny = (text: string, terms: string[]) => terms.length === 0 || terms.some((term) => text.toLowerCase().includes(term))
+
+/** Áp dụng các tham số chung trong ListQuery. `items` phải xếp từ mới đến cũ. */
+function listItems<T extends { createdAt: string }>(items: T[], query: URLSearchParams, { codeOf, textOf }: ListRules<T>): Paginated<T> {
+  const search = (query.get('search') ?? '').trim().toLowerCase()
+  const codes = splitTerms(query.get('codes'))
+  const from = query.get('from') ?? ''
+  const to = query.get('to')
+  const matched = items.filter(
+    (item) =>
+      item.createdAt >= from &&
+      (to === null || item.createdAt < to) &&
+      includesAny(codeOf(item), codes) &&
+      (search === '' || textOf(item).some((text) => text.toLowerCase().includes(search))),
+  )
+  if (query.get('sort') === 'oldest') matched.reverse()
+
   const pageSize = Math.min(Math.max(Number(query.get('pageSize')) || 10, 1), 100)
   const page = Math.max(Number(query.get('page')) || 1, 1)
-  return { items: items.slice((page - 1) * pageSize, page * pageSize), page, pageSize, total: items.length }
+  return { items: matched.slice((page - 1) * pageSize, page * pageSize), page, pageSize, total: matched.length }
 }
 
 // --- Xử lý từng endpoint ---
 
+/** Bản dùng thử nhận mọi mã 6 số, trừ 000000 để thử được trường hợp nhập sai. */
+function requireAuthenticatorCode(code = '') {
+  const message = code === '' ? 'Nhập mã 6 số trong ứng dụng xác thực' : 'Mã xác thực không đúng'
+  if (!/^\d{6}$/.test(code) || code === '000000') throw new MockError(422, message, { code: message })
+}
+
 function login({ body }: MockRequest): User {
-  const { identifier, password } = body as LoginInput
+  const { identifier, password, code } = body as LoginInput
   const name = identifier.trim().toLowerCase()
   const account = accounts.find(({ user }) => name === user.username || name === user.email)
   if (!account || account.password !== password) throw new MockError(422, 'Tài khoản hoặc mật khẩu không đúng')
+  if (account.user.hasTwoFactor) requireAuthenticatorCode(code)
   return startSession(account)
 }
 
@@ -138,29 +185,68 @@ function renewApiKey(): ApiKey {
   return { apiKey: account.apiKey }
 }
 
-function countOrders(orders: Order[]): OrderList['counts'] {
-  const countOf = (status: OrderStatus) => orders.filter((order) => order.status === status).length
-  return {
-    all: orders.length,
-    running: countOf('running'),
-    completed: countOf('completed'),
-    cancelled: countOf('cancelled'),
-    error: countOf('error'),
+/** Bot thật lưu tài khoản Telegram khi khách bấm Start. Bản dùng thử coi như khách đã bấm sau vài giây. */
+const TELEGRAM_START_MS = 5000
+let telegramStartsAt = Infinity
+
+function telegram(): TelegramStatus {
+  const account = requireAccount()
+  if (Date.now() >= telegramStartsAt) account.telegramUsername = account.user.username
+  return { username: account.telegramUsername }
+}
+
+function connectTelegram(): TelegramConnect {
+  requireAccount()
+  telegramStartsAt = Date.now() + TELEGRAM_START_MS
+  return { url: `https://t.me/ten_bot_cua_ban?start=${codeFromId(Date.now() % 1_000_000)}` }
+}
+
+function unlinkTelegram(): TelegramStatus {
+  telegramStartsAt = Infinity
+  requireAccount().telegramUsername = null
+  return { username: null }
+}
+
+function setupTwoFactor(): TwoFactorSetup {
+  const account = requireAccount()
+  const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'
+  const secret = Array.from(crypto.getRandomValues(new Uint8Array(32)), (byte) => alphabet[byte % 32]).join('')
+  account.twoFactorSecret = secret
+  const label = encodeURIComponent(`${site.name}:${account.user.username}`)
+  return { secret, otpauthUrl: `otpauth://totp/${label}?secret=${secret}&issuer=${encodeURIComponent(site.name)}` }
+}
+
+function setTwoFactor(isEnabled: boolean): Handler {
+  return ({ body }) => {
+    const account = requireAccount()
+    if (isEnabled && !account.twoFactorSecret) throw new MockError(422, 'Vui lòng quét mã QR trước')
+    requireAuthenticatorCode((body as TwoFactorCodeInput).code)
+    account.user.hasTwoFactor = isEnabled
+    if (!isEnabled) account.twoFactorSecret = null
+    return account.user
   }
 }
 
 function dashboard(): DashboardSummary {
   const { user, orders } = requireAccount()
+  const countOf = (status: OrderStatus) => orders.filter((order) => order.status === status).length
   return {
     balance: user.balance,
     totalDeposit: user.totalDeposit,
     totalSpent: user.totalSpent,
-    orders: { ...countOrders(orders), refunded: orders.filter((order) => order.refunded > 0).length },
+    orders: {
+      all: orders.length,
+      running: countOf('running'),
+      completed: countOf('completed'),
+      cancelled: countOf('cancelled'),
+      error: countOf('error'),
+      refunded: orders.filter((order) => order.refunded > 0).length,
+    },
   }
 }
 
 function listPosts(): PostSummary[] {
-  return posts.map(({ id, slug, title, excerpt, createdAt }) => ({ id, slug, title, excerpt, createdAt }))
+  return posts.map(({ id, slug, title, excerpt, imageUrl, createdAt }) => ({ id, slug, title, excerpt, imageUrl, createdAt }))
 }
 
 function findPost({ params }: MockRequest): Post {
@@ -205,20 +291,17 @@ function categoryDetail({ params }: MockRequest): CategoryDetail {
   }
 }
 
-function listOrders({ query }: MockRequest): OrderList {
-  const { orders } = requireAccount()
-  const search = (query.get('search') ?? '').trim().toLowerCase()
-  const categoryId = Number(query.get('categoryId')) || null
-  const matched = orders.filter(
-    (order) =>
-      (categoryId === null || order.category.id === categoryId) &&
-      (search === '' || order.code.toLowerCase().includes(search) || order.link.toLowerCase().includes(search)),
-  )
+function listOrders({ query }: MockRequest): Paginated<Order> {
   const status = query.get('status')
-  return {
-    ...paginate(status ? matched.filter((order) => order.status === status) : matched, query),
-    counts: countOrders(matched),
-  }
+  const categoryId = Number(query.get('categoryId')) || null
+  const ids = splitTerms(query.get('ids'))
+  const orders = requireAccount().orders.filter(
+    (order) =>
+      (status === null || order.status === status) &&
+      (categoryId === null || order.category.id === categoryId) &&
+      includesAny(String(order.id), ids),
+  )
+  return listItems(orders, query, { codeOf: (order) => order.code, textOf: (order) => [order.code, String(order.id), order.link] })
 }
 
 function createOrder({ body }: MockRequest): Order {
@@ -263,9 +346,47 @@ function createOrder({ body }: MockRequest): Order {
   })
 }
 
+function listDeposits({ query }: MockRequest): Paginated<Deposit> {
+  const status = query.get('status')
+  const deposits = requireAccount().deposits.filter((deposit) => status === null || deposit.status === status)
+  return listItems(deposits, query, { codeOf: (deposit) => deposit.code, textOf: (deposit) => [deposit.code, deposit.method.name] })
+}
+
+function listTransactions({ query }: MockRequest): Paginated<Transaction> {
+  return listItems(requireAccount().transactions, query, {
+    codeOf: (transaction) => transaction.refCode,
+    textOf: (transaction) => [transaction.refCode, transaction.description],
+  })
+}
+
 function depositInfo(): DepositInfo {
-  const { user } = requireAccount()
-  return { accounts: bankAccounts, transferContent: transferContentOf(user.id), minAmount: minDeposit, notes: depositNotes }
+  requireAccount()
+  return { methods: depositMethods.map(({ account: _account, ...method }) => method), notes: depositNotes }
+}
+
+/** Ghép hóa đơn với nơi nhận tiền của cách nạp đã chọn. */
+function toInvoice(deposit: Deposit): DepositInvoice {
+  const account = depositMethods.find((method) => method.id === deposit.method.id)?.account
+  if (!account) throw new MockError(404, 'Cách nạp tiền này không còn dùng')
+  // Làm tròn lên hai số lẻ để khách không gửi thiếu.
+  const amountUsdt = Math.ceil((deposit.amount / site.usdRate) * 100) / 100
+  return { ...deposit, payment: account.type === 'binance' ? { ...account, amountUsdt } : account }
+}
+
+function createDeposit({ body }: MockRequest): DepositInvoice {
+  const account = requireAccount()
+  const input = body as CreateDepositInput
+  const method = depositMethods.find((item) => item.id === input.methodId)
+  if (!method) throw new MockError(404, 'Không tìm thấy cách nạp tiền')
+  const amountError = validateDepositAmount(input.amount, method)
+  if (amountError) throw new MockError(422, amountError, { amount: amountError })
+  return toInvoice(insertDeposit(account, input))
+}
+
+function findInvoice({ params }: MockRequest): DepositInvoice {
+  const deposit = requireAccount().deposits.find((item) => item.code === params.code)
+  if (!deposit) throw new MockError(404, 'Không tìm thấy hóa đơn')
+  return toInvoice(deposit)
 }
 
 type Handler = (request: MockRequest) => unknown
@@ -281,6 +402,12 @@ const routes: Array<[method: string, pattern: string, handler: Handler]> = [
   ['POST', '/account/password', changePassword],
   ['GET', '/account/api-key', (): ApiKey => ({ apiKey: requireAccount().apiKey })],
   ['POST', '/account/api-key', renewApiKey],
+  ['GET', '/account/telegram', telegram],
+  ['POST', '/account/telegram/connect', connectTelegram],
+  ['POST', '/account/telegram/unlink', unlinkTelegram],
+  ['POST', '/account/two-factor/setup', setupTwoFactor],
+  ['POST', '/account/two-factor/enable', setTwoFactor(true)],
+  ['POST', '/account/two-factor/disable', setTwoFactor(false)],
   ['GET', '/dashboard', dashboard],
   ['GET', '/announcements', () => announcements],
   ['GET', '/banners', () => banners],
@@ -293,9 +420,11 @@ const routes: Array<[method: string, pattern: string, handler: Handler]> = [
   ['GET', '/services/:platform/:category', categoryDetail],
   ['GET', '/orders', listOrders],
   ['POST', '/orders', createOrder],
-  ['GET', '/deposits', ({ query }) => paginate(requireAccount().deposits, query)],
+  ['GET', '/deposits', listDeposits],
+  ['POST', '/deposits', createDeposit],
   ['GET', '/deposits/info', depositInfo],
-  ['GET', '/transactions', ({ query }) => paginate(requireAccount().transactions, query)],
+  ['GET', '/deposits/:code', findInvoice],
+  ['GET', '/transactions', listTransactions],
 ]
 
 function matchPath(pattern: string, path: string): Record<string, string> | null {

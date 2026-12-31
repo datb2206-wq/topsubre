@@ -2,6 +2,9 @@
 
 export const PASSWORD_MIN_LENGTH = 8
 
+/** Độ dài mã của các ứng dụng xác thực như Google Authenticator. */
+export const AUTHENTICATOR_CODE_LENGTH = 6
+
 export function validateUsername(username: string): string | null {
   return /^[a-z0-9_]{4,20}$/i.test(username) ? null : 'Tên tài khoản dài 4 đến 20 ký tự, chỉ gồm chữ không dấu, số và dấu gạch dưới'
 }

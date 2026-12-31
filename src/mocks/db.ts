@@ -2,10 +2,12 @@
  * "Cơ sở dữ liệu" trong bộ nhớ của bản demo. Tải lại trang là về dữ liệu ban đầu.
  * Số dư, tổng nạp, tổng chi đều suy ra từ đơn hàng và lịch sử nạp nên luôn khớp nhau.
  */
+import { formatNumber } from '@/lib/format'
 import { calcOrderTotal } from '@/lib/pricing'
 import type {
   Announcement,
   CategorySummary,
+  CreateDepositInput,
   Deposit,
   Order,
   Platform,
@@ -17,13 +19,15 @@ import type {
   Transaction,
   User,
 } from '@/types'
+import { codeFromId } from './code'
 import { commonNotes, platformSeeds } from './data/catalog'
 import { announcementSeeds, postSeeds } from './data/content'
 import { orderSeeds } from './data/orders'
-import { depositSeeds } from './data/payments'
+import { AUTO_PAY_SECONDS, depositBonus, depositMethods, depositSeeds, INVOICE_MINUTES } from './data/payments'
 import { demoPassword, demoUser } from './data/user'
 
-const HOUR = 3_600_000
+const MINUTE = 60_000
+const HOUR = 60 * MINUTE
 const startedAt = Date.now()
 const hoursAgo = (hours: number) => new Date(startedAt - hours * HOUR).toISOString()
 
@@ -53,7 +57,12 @@ export const categories: ServiceCategory[] = platformSeeds.flatMap((platform) =>
 
 export const servers: ServiceServer[] = platformSeeds.flatMap((platform) =>
   platform.categories.flatMap((category) =>
-    category.servers.map((server, index) => ({ ...server, categoryId: category.id, sortOrder: index + 1 })),
+    category.servers.map((server, index) => ({
+      ...server,
+      code: `${category.codePrefix}${index + 1}`,
+      categoryId: category.id,
+      sortOrder: index + 1,
+    })),
   ),
 )
 
@@ -67,22 +76,23 @@ export function findServer(serverId: number) {
 export const summarizePlatform = ({ id, slug, name }: Platform): PlatformSummary => ({ id, slug, name })
 export const summarizeCategory = ({ id, slug, name }: ServiceCategory): CategorySummary => ({ id, slug, name })
 
-// --- Đơn hàng và nạp tiền ---
+// --- Đơn hàng ---
 
-const orderCode = (id: number) => `DH${100_000 + id}`
+const FIRST_ORDER_ID = 100_001
 
 const orders: Order[] = orderSeeds.map((seed, index) => {
   const found = findServer(seed.serverId)
   if (!found) throw new Error(`Đơn mẫu dùng server ${seed.serverId} không tồn tại`)
   const { server, category, platform } = found
-  const id = orderSeeds.length - index
+  const id = FIRST_ORDER_ID + orderSeeds.length - 1 - index
   const delivered = seed.delivered ?? (seed.status === 'completed' ? seed.quantity : 0)
   const price = (quantity: number) => calcOrderTotal({ rate: server.rate, quantity, minutes: seed.minutes })
   const isRefunded = seed.status === 'cancelled' || seed.status === 'error'
   return {
     id,
-    code: orderCode(id),
+    code: codeFromId(id),
     userId: demoUser.id,
+    source: seed.source ?? 'web',
     platform: summarizePlatform(platform),
     category: summarizeCategory(category),
     server: { id: server.id, name: server.name },
@@ -104,22 +114,37 @@ const orders: Order[] = orderSeeds.map((seed, index) => {
   }
 })
 
-export const transferContentOf = (userId: number) => `NAP${userId}`
+// --- Nạp tiền ---
 
-const deposits: Deposit[] = depositSeeds.map((seed, index) => {
-  const id = depositSeeds.length - index
+let lastDepositId = 500_000
+
+/** Hóa đơn mới luôn ở trạng thái chờ thanh toán. */
+function buildDeposit(userId: number, { methodId, amount }: CreateDepositInput, createdAt: string): Deposit {
+  const method = depositMethods.find((item) => item.id === methodId)
+  if (!method) throw new Error(`Không có cách nạp tiền ${methodId}`)
+  const id = ++lastDepositId
   return {
     id,
-    code: `NT${100_000 + id}`,
-    userId: demoUser.id,
-    bankCode: seed.bankCode,
-    amount: seed.amount,
-    bonus: seed.bonus ?? 0,
-    status: seed.status,
-    content: transferContentOf(demoUser.id),
-    createdAt: hoursAgo(seed.hoursAgo),
+    code: `NAP${codeFromId(id)}`,
+    userId,
+    method: { id: method.id, type: method.type, name: method.name },
+    amount,
+    bonus: depositBonus(amount),
+    status: 'pending',
+    createdAt,
+    expiresAt: new Date(Date.parse(createdAt) + INVOICE_MINUTES * MINUTE).toISOString(),
+    paidAt: null,
   }
-})
+}
+
+const deposits: Deposit[] = depositSeeds
+  .toReversed()
+  .map((seed) => {
+    const deposit = buildDeposit(demoUser.id, seed, hoursAgo(seed.hoursAgo))
+    const paidAt = seed.status === 'success' ? new Date(Date.parse(deposit.createdAt) + 2 * MINUTE).toISOString() : null
+    return { ...deposit, status: seed.status, paidAt }
+  })
+  .toReversed()
 
 // --- Biến động số dư ---
 
@@ -128,9 +153,17 @@ type LedgerEntry = Pick<Transaction, 'type' | 'amount' | 'description' | 'refCod
 const orderEntry = (order: Order): LedgerEntry => ({
   type: 'order',
   amount: -order.total,
-  description: `${order.platform.name} - ${order.category.name}`,
+  description: `Mua mã đơn: ${order.code} - Mua ${formatNumber(order.quantity)} ${order.category.name} ${order.platform.name} cho ${order.link}`,
   refCode: order.code,
   createdAt: order.createdAt,
+})
+
+const depositEntry = (deposit: Deposit): LedgerEntry => ({
+  type: 'deposit',
+  amount: deposit.amount + deposit.bonus,
+  description: `Nạp tiền qua ${deposit.method.name}, hóa đơn ${deposit.code}`,
+  refCode: deposit.code,
+  createdAt: deposit.paidAt ?? deposit.createdAt,
 })
 
 function buildTransactions(): Transaction[] {
@@ -141,19 +174,11 @@ function buildTransactions(): Transaction[] {
       .map((order): LedgerEntry => ({
         type: 'refund',
         amount: order.refunded,
-        description: `Hoàn tiền đơn ${order.code}`,
+        description: `Hoàn tiền mã đơn: ${order.code}, phần chưa chạy`,
         refCode: order.code,
         createdAt: order.updatedAt,
       })),
-    ...deposits
-      .filter((deposit) => deposit.status === 'success')
-      .map((deposit): LedgerEntry => ({
-        type: 'deposit',
-        amount: deposit.amount + deposit.bonus,
-        description: `Nạp tiền qua ${deposit.bankCode}`,
-        refCode: deposit.code,
-        createdAt: deposit.createdAt,
-      })),
+    ...deposits.filter((deposit) => deposit.status === 'success').map(depositEntry),
   ].toSorted((a, b) => a.createdAt.localeCompare(b.createdAt))
 
   let balance = 0
@@ -173,6 +198,9 @@ export interface Account {
   user: User
   password: string
   apiKey: string
+  telegramUsername: string | null
+  /** Khóa của ứng dụng xác thực, có từ lúc bắt đầu cài bảo mật 2 lớp. */
+  twoFactorSecret: string | null
   /** Đơn hàng, nạp tiền và biến động số dư đều xếp từ mới đến cũ. */
   orders: Order[]
   deposits: Deposit[]
@@ -190,11 +218,14 @@ export const demoAccount: Account = {
     balance: transactions[0]?.balanceAfter ?? 0,
     totalDeposit: sum(deposits.filter((deposit) => deposit.status === 'success').map((deposit) => deposit.amount)),
     totalSpent: sum(orders.map((order) => order.total - order.refunded)),
-    createdAt: hoursAgo(2000),
+    hasTwoFactor: false,
+    createdAt: hoursAgo(2400),
     lastLoginAt: hoursAgo(5),
   },
   password: demoPassword,
   apiKey: createApiKey(),
+  telegramUsername: null,
+  twoFactorSecret: null,
   orders,
   deposits,
   transactions,
@@ -217,11 +248,14 @@ export function createAccount({ username, email, password }: Omit<RegisterInput,
       balance: 0,
       totalDeposit: 0,
       totalSpent: 0,
+      hasTwoFactor: false,
       createdAt: now,
       lastLoginAt: now,
     },
     password,
     apiKey: createApiKey(),
+    telegramUsername: null,
+    twoFactorSecret: null,
     orders: [],
     deposits: [],
     transactions: [],
@@ -239,24 +273,49 @@ export const announcements: Announcement[] = announcementSeeds.map(({ hoursAgo: 
 
 export const posts: Post[] = postSeeds.map(({ hoursAgo: hours, ...seed }) => ({ ...seed, createdAt: hoursAgo(hours) }))
 
-let lastOrderId = orders.length
+// --- Thao tác làm đổi số dư ---
+
+/** Ghi một dòng biến động và cập nhật số dư. */
+function addTransaction({ user, transactions: own }: Account, entry: LedgerEntry) {
+  user.balance += entry.amount
+  own.unshift({ ...entry, id: (own[0]?.id ?? 0) + 1, userId: user.id, balanceAfter: user.balance })
+}
+
+let lastOrderId = FIRST_ORDER_ID + orders.length - 1
 
 /** Lưu đơn mới và trừ tiền. Việc kiểm tra hợp lệ nằm ở server.ts. */
-export function insertOrder(
-  { user, orders: ownOrders, transactions: ownTransactions }: Account,
-  input: Omit<Order, 'id' | 'code' | 'userId' | 'createdAt' | 'updatedAt'>,
-): Order {
+export function insertOrder(account: Account, input: Omit<Order, 'id' | 'code' | 'userId' | 'source' | 'createdAt' | 'updatedAt'>): Order {
   const id = ++lastOrderId
   const now = new Date().toISOString()
-  const order: Order = { ...input, id, code: orderCode(id), userId: user.id, createdAt: now, updatedAt: now }
-  ownOrders.unshift(order)
-  user.balance -= order.total
-  user.totalSpent += order.total
-  ownTransactions.unshift({
-    ...orderEntry(order),
-    id: (ownTransactions[0]?.id ?? 0) + 1,
-    userId: user.id,
-    balanceAfter: user.balance,
-  })
+  const order: Order = { ...input, id, code: codeFromId(id), userId: account.user.id, source: 'web', createdAt: now, updatedAt: now }
+  account.orders.unshift(order)
+  account.user.totalSpent += order.total
+  addTransaction(account, orderEntry(order))
   return order
+}
+
+/** Giờ mà tiền giả lập sẽ vào, theo id hóa đơn. Hóa đơn có sẵn trong dữ liệu mẫu thì không tự hoàn tất. */
+const autoPayAt = new Map<number, number>()
+
+export function insertDeposit(account: Account, input: CreateDepositInput): Deposit {
+  const deposit = buildDeposit(account.user.id, input, new Date().toISOString())
+  account.deposits.unshift(deposit)
+  autoPayAt.set(deposit.id, Date.now() + AUTO_PAY_SECONDS * 1000)
+  return deposit
+}
+
+/** Cập nhật các hóa đơn đang chờ: tiền đã vào thì cộng số dư, quá giờ thì cho hết hạn. */
+export function settleDeposits(account: Account) {
+  const now = Date.now()
+  for (const deposit of account.deposits) {
+    if (deposit.status !== 'pending') continue
+    if (now >= (autoPayAt.get(deposit.id) ?? Infinity)) {
+      deposit.status = 'success'
+      deposit.paidAt = new Date(now).toISOString()
+      account.user.totalDeposit += deposit.amount
+      addTransaction(account, depositEntry(deposit))
+    } else if (now >= Date.parse(deposit.expiresAt)) {
+      deposit.status = 'expired'
+    }
+  }
 }

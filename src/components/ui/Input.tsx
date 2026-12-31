@@ -1,33 +1,70 @@
 import { EyeIcon, EyeSlashIcon } from '@phosphor-icons/react'
 import { type ComponentProps, useState } from 'react'
+import { AUTHENTICATOR_CODE_LENGTH } from '@/lib/account-rules'
 import { cn } from '@/lib/cn'
 
 const controlClass =
-  'w-full rounded-md border border-line bg-surface px-4 text-[15px] font-medium text-ink transition placeholder:font-normal placeholder:text-ink-3/80 focus:border-primary focus:ring-3 focus:ring-primary/15 focus:outline-none aria-invalid:border-red-500 aria-invalid:focus:ring-red-500/15'
+  'w-full min-w-0 border border-line bg-surface text-[15px] text-ink transition placeholder:font-normal placeholder:text-ink-3/85 focus:border-primary focus:ring-3 focus:ring-primary/15 focus:outline-none aria-invalid:border-red-500 aria-invalid:focus:ring-red-500/15'
 
-export function Input({ className, ...props }: ComponentProps<'input'>) {
-  return <input className={cn(controlClass, 'h-[46px]', className)} {...props} />
+const sizes = {
+  md: 'h-[46px] rounded-md px-4 font-medium',
+  /** Cho bộ lọc và thanh công cụ của danh sách. */
+  sm: 'h-[42px] rounded-lg px-3',
+}
+
+interface ControlSize {
+  controlSize?: keyof typeof sizes
+}
+
+export function Input({ className, controlSize = 'md', ...props }: ComponentProps<'input'> & ControlSize) {
+  return <input className={cn(controlClass, sizes[controlSize], className)} {...props} />
 }
 
 export function Textarea({ className, ...props }: ComponentProps<'textarea'>) {
-  return <textarea className={cn(controlClass, 'block min-h-24 resize-y py-3', className)} {...props} />
+  return <textarea className={cn(controlClass, 'block min-h-24 resize-y rounded-md px-4 py-3 font-medium', className)} {...props} />
 }
 
-export function Select({ className, ...props }: ComponentProps<'select'>) {
-  return <select className={cn(controlClass, 'h-[46px] cursor-pointer', className)} {...props} />
+export function Select({ className, controlSize = 'md', ...props }: ComponentProps<'select'> & ControlSize) {
+  return <select className={cn(controlClass, sizes[controlSize], 'select-caret cursor-pointer', className)} {...props} />
 }
 
-export function PasswordInput(props: Omit<ComponentProps<'input'>, 'type'>) {
+interface CodeInputProps extends Omit<ComponentProps<'input'>, 'type' | 'onChange' | 'className'> {
+  onCodeChange: (code: string) => void
+}
+
+/** Ô nhập mã của ứng dụng xác thực, chỉ nhận số. */
+export function CodeInput({ onCodeChange, ...props }: CodeInputProps) {
+  return (
+    <Input
+      inputMode="numeric"
+      autoComplete="one-time-code"
+      placeholder="123456"
+      onChange={(event) => onCodeChange(event.target.value.replace(/\D/g, '').slice(0, AUTHENTICATOR_CODE_LENGTH))}
+      className="tracking-[0.3em] tabular-nums"
+      {...props}
+    />
+  )
+}
+
+interface PasswordInputProps extends Omit<ComponentProps<'input'>, 'type' | 'className'> {
+  /** Nút hiện mật khẩu nằm trong ô nhập, thay vì là một ô riêng bên cạnh. */
+  isInset?: boolean
+}
+
+export function PasswordInput({ isInset = false, ...props }: PasswordInputProps) {
   const [isVisible, setIsVisible] = useState(false)
   const ToggleIcon = isVisible ? EyeSlashIcon : EyeIcon
   return (
-    <div className="flex">
-      <Input type={isVisible ? 'text' : 'password'} className="rounded-r-none focus:z-10" {...props} />
+    <div className="relative flex">
+      <Input type={isVisible ? 'text' : 'password'} className={isInset ? 'pr-12' : 'rounded-r-none focus:z-10'} {...props} />
       <button
         type="button"
         onClick={() => setIsVisible(!isVisible)}
         aria-label={isVisible ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
-        className="-ml-px grid w-[54px] shrink-0 cursor-pointer place-items-center rounded-r-md border border-line text-ink-3 transition-colors hover:text-primary-ink"
+        className={cn(
+          'grid shrink-0 cursor-pointer place-items-center text-ink-3 transition-colors hover:text-primary-ink',
+          isInset ? 'absolute inset-y-0 right-0 w-12 rounded-md' : '-ml-px w-[54px] rounded-r-md border border-line',
+        )}
       >
         <ToggleIcon size={18} aria-hidden />
       </button>

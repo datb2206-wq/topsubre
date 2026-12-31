@@ -46,7 +46,7 @@ export function ProfileCard() {
     <section aria-label="Hồ sơ" className="soft-card relative overflow-hidden p-4 pt-5 text-center">
       <div aria-hidden className="absolute inset-x-0 top-0 h-52 bg-linear-to-b from-green-500/12 to-transparent" />
       <div className="relative">
-        <Avatar username={user.username} size={80} className="mx-auto rounded-2xl bg-[#22c55e] shadow-lg shadow-black/10" />
+        <Avatar username={user.username} size={80} className="mx-auto rounded-2xl bg-[#22c55e] text-white shadow-lg shadow-black/10" />
         <h2 className="mt-5 truncate text-lg leading-6 font-bold text-ink">{user.username}</h2>
         <p className="mx-auto mt-2 flex h-6 w-fit items-center gap-1.5 rounded-full bg-primary/12 px-3 text-xs text-primary-ink">
           <CrownSimpleIcon size={14} weight="fill" aria-hidden />
@@ -70,7 +70,7 @@ export function ProfileCard() {
         </ul>
 
         <Link
-          to={paths.account}
+          to={`${paths.account}?tab=ho-so`}
           className="mt-4 flex h-10 items-center justify-center gap-2 rounded-xl bg-linear-to-r from-primary to-primary/45 text-sm font-semibold text-white transition hover:to-primary"
         >
           <PencilSimpleIcon size={17} weight="bold" aria-hidden />

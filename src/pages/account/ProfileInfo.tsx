@@ -1,12 +1,12 @@
-import { PencilSimpleIcon, UserIcon } from '@phosphor-icons/react'
+import { PencilSimpleIcon } from '@phosphor-icons/react'
 import { type SubmitEvent, useState } from 'react'
 import { DetailList } from '@/components/shared/DetailList'
 import { Button } from '@/components/ui/Button'
-import { Card } from '@/components/ui/Card'
 import { Field } from '@/components/ui/Field'
 import { Input } from '@/components/ui/Input'
 import { useUpdateProfile } from '@/hooks/use-account'
 import { validatePhone } from '@/lib/account-rules'
+import { roleLabels } from '@/config/labels'
 import { formatDate, formatDateTime } from '@/lib/format'
 import { toast } from '@/lib/toast'
 import type { User } from '@/types'
@@ -38,7 +38,7 @@ function ProfileForm({ user, onClose }: { user: User; onClose: () => void }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="space-y-4">
+    <form onSubmit={handleSubmit} noValidate className="space-y-4 text-sm">
       <Field label="Họ và tên" error={hasSubmitted ? nameError : null}>
         {(control) => (
           <Input
@@ -63,10 +63,10 @@ function ProfileForm({ user, onClose }: { user: User; onClose: () => void }) {
         )}
       </Field>
       <div className="flex gap-2.5">
-        <Button type="submit" isLoading={updateProfile.isPending}>
+        <Button type="submit" variant="strong" size="form" isLoading={updateProfile.isPending}>
           Lưu thay đổi
         </Button>
-        <Button variant="outline" onClick={onClose} disabled={updateProfile.isPending}>
+        <Button variant="outline" size="form" onClick={onClose} disabled={updateProfile.isPending}>
           Hủy
         </Button>
       </div>
@@ -77,35 +77,25 @@ function ProfileForm({ user, onClose }: { user: User; onClose: () => void }) {
 /** Thông tin cơ bản, bấm Chỉnh sửa để đổi họ tên và số điện thoại. */
 export function ProfileInfo({ user }: { user: User }) {
   const [isEditing, setIsEditing] = useState(false)
+  if (isEditing) return <ProfileForm user={user} onClose={() => setIsEditing(false)} />
   return (
-    <Card
-      title="Thông tin cơ bản"
-      icon={UserIcon}
-      extra={
-        !isEditing && (
-          <Button variant="soft" size="sm" onClick={() => setIsEditing(true)}>
-            <PencilSimpleIcon size={15} weight="bold" aria-hidden />
-            Chỉnh sửa
-          </Button>
-        )
-      }
-      bodyClassName="p-5"
-    >
-      {isEditing ? (
-        <ProfileForm user={user} onClose={() => setIsEditing(false)} />
-      ) : (
-        <DetailList
-          items={[
-            { label: 'Mã tài khoản', value: String(user.id) },
-            { label: 'Tên tài khoản', value: user.username },
-            { label: 'Họ và tên', value: user.fullName },
-            { label: 'Email', value: user.email },
-            { label: 'Số điện thoại', value: user.phone || 'Chưa cập nhật' },
-            { label: 'Ngày tham gia', value: formatDate(user.createdAt) },
-            { label: 'Đăng nhập gần nhất', value: formatDateTime(user.lastLoginAt) },
-          ]}
-        />
-      )}
-    </Card>
+    <>
+      <DetailList
+        items={[
+          { label: 'Mã tài khoản', value: String(user.id) },
+          { label: 'Tên tài khoản', value: user.username },
+          { label: 'Họ và tên', value: user.fullName },
+          { label: 'Email', value: user.email },
+          { label: 'Số điện thoại', value: user.phone || 'Chưa cập nhật' },
+          { label: 'Cấp bậc', value: roleLabels[user.role] },
+          { label: 'Ngày tham gia', value: formatDate(user.createdAt) },
+          { label: 'Đăng nhập gần nhất', value: formatDateTime(user.lastLoginAt) },
+        ]}
+      />
+      <Button variant="strong" size="form" onClick={() => setIsEditing(true)} className="mt-5">
+        <PencilSimpleIcon size={17} weight="bold" aria-hidden />
+        Chỉnh sửa
+      </Button>
+    </>
   )
 }

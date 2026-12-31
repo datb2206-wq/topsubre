@@ -3,6 +3,9 @@ import bannerDepositMobile from '../assets/banner-deposit-mobile.webp'
 import bannerDeposit from '../assets/banner-deposit.webp'
 import bannerServicesMobile from '../assets/banner-services-mobile.webp'
 import bannerServices from '../assets/banner-services.webp'
+import postLink from '../assets/post-link.webp'
+import postServer from '../assets/post-server.webp'
+import postStatus from '../assets/post-status.webp'
 
 export type AnnouncementSeed = Omit<Announcement, 'createdAt'> & { hoursAgo: number }
 export type PostSeed = Omit<Post, 'createdAt'> & { hoursAgo: number }
@@ -92,6 +95,7 @@ export const postSeeds: PostSeed[] = [
     slug: 'cach-lay-link-dat-don',
     title: 'Cách lấy đúng link để đặt đơn',
     excerpt: 'Phần lớn đơn lỗi là do sai link. Bài này chỉ cách lấy link bài viết, video và trang cá nhân.',
+    imageUrl: postLink,
     hoursAgo: 40,
     sections: [
       {
@@ -120,6 +124,7 @@ export const postSeeds: PostSeed[] = [
     slug: 'y-nghia-trang-thai-don-hang',
     title: 'Ý nghĩa các trạng thái đơn hàng',
     excerpt: 'Đang chạy, Hoàn thành, Đã hủy và Lỗi khác nhau thế nào, và khi nào bạn được hoàn tiền.',
+    imageUrl: postStatus,
     hoursAgo: 130,
     sections: [
       {
@@ -142,6 +147,7 @@ export const postSeeds: PostSeed[] = [
     slug: 'chon-server-phu-hop',
     title: 'Chọn server nào cho phù hợp',
     excerpt: 'Giá rẻ, ổn định hay tài khoản Việt: mỗi loại hợp với một nhu cầu khác nhau.',
+    imageUrl: postServer,
     hoursAgo: 260,
     sections: [
       {

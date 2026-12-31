@@ -13,6 +13,7 @@ export interface User {
   balance: number
   totalDeposit: number
   totalSpent: number
+  hasTwoFactor: boolean
   createdAt: string
   lastLoginAt: string
 }
@@ -22,6 +23,8 @@ export interface LoginInput {
   identifier: string
   password: string
   remember: boolean
+  /** Mã 6 số từ ứng dụng xác thực, chỉ cần khi tài khoản đã bật bảo mật 2 lớp. */
+  code?: string
 }
 
 export interface RegisterInput {
@@ -45,4 +48,25 @@ export type UpdateProfileInput = Pick<User, 'fullName' | 'phone'>
 /** Khóa để hệ thống khác đặt đơn thay cho tài khoản này. */
 export interface ApiKey {
   apiKey: string
+}
+
+export interface TelegramStatus {
+  /** Tên tài khoản Telegram đang nhận thông báo, null là chưa liên kết. */
+  username: string | null
+}
+
+export interface TelegramConnect {
+  /** Link mở bot kèm mã dùng một lần. Khách bấm Start trong bot là liên kết xong. */
+  url: string
+}
+
+export interface TwoFactorSetup {
+  /** Khóa để nhập tay khi không quét được mã QR. */
+  secret: string
+  /** Nội dung mã QR, dạng otpauth://totp/... */
+  otpauthUrl: string
+}
+
+export interface TwoFactorCodeInput {
+  code: string
 }

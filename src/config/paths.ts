@@ -4,6 +4,7 @@ export const paths = {
   services: '/dich-vu',
   order: (platform: string, category: string) => `/dich-vu/${platform}/${category}`,
   deposit: '/nap-tien',
+  invoice: (code: string) => `/nap-tien/${code}`,
   orderHistory: '/lich-su/don-hang',
   accountHistory: '/lich-su/tai-khoan',
   account: '/tai-khoan',

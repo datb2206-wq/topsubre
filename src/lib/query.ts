@@ -1,5 +1,5 @@
 import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query'
-import type { OrderQuery, PageQuery } from '@/types'
+import type { DepositQuery, ListQuery, OrderQuery } from '@/types'
 import { ApiError } from './http'
 
 export const queryKeys = {
@@ -11,9 +11,11 @@ export const queryKeys = {
   orders: ['orders'],
   orderList: (query: OrderQuery) => ['orders', query],
   transactions: ['transactions'],
-  transactionList: (query: PageQuery) => ['transactions', query],
+  transactionList: (query: ListQuery) => ['transactions', query],
   depositInfo: ['deposit-info'],
-  depositList: (query: PageQuery) => ['deposits', query],
+  deposits: ['deposits'],
+  depositList: (query: DepositQuery) => ['deposits', query],
+  invoice: (code: string) => ['deposits', code],
   announcements: ['announcements'],
   faqs: ['faqs'],
   banners: ['banners'],
@@ -21,6 +23,7 @@ export const queryKeys = {
   post: (slug: string) => ['posts', slug],
   terms: ['terms'],
   apiKey: ['api-key'],
+  telegram: ['telegram'],
 }
 
 /** Phiên hết hạn giữa chừng: đưa giao diện về trạng thái khách. */

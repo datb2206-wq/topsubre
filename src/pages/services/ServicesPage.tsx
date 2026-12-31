@@ -1,39 +1,15 @@
 import { useSearchParams } from 'react-router'
 import { PageHeader } from '@/components/layout/PageHeader'
-import { PlatformIcon } from '@/components/shared/PlatformIcon'
+import { listPanelClass } from '@/components/list/list-styles'
+import { Button } from '@/components/ui/Button'
+import { Select } from '@/components/ui/Input'
 import { SearchInput } from '@/components/ui/SearchInput'
 import { SkeletonRows } from '@/components/ui/Skeleton'
 import { EmptyState, ErrorState } from '@/components/ui/States'
 import { usePriceList } from '@/hooks/use-catalog'
-import { cn } from '@/lib/cn'
 import { formatNumber } from '@/lib/format'
-import type { PriceListGroup } from '@/types'
+import { filterGroups, numberGroups } from './price-list'
 import { ServiceGroup } from './ServiceGroup'
-
-/** Bỏ dấu tiếng Việt để gõ "like viet" vẫn tìm ra "Like Việt". */
-const normalize = (text: string) =>
-  text
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
-    .replace(/đ/gi, 'd')
-    .toLowerCase()
-
-function filterGroups(groups: PriceListGroup[], platform: string, search: string): PriceListGroup[] {
-  const keyword = normalize(search.trim())
-  return groups
-    .filter((group) => platform === '' || group.platform.slug === platform)
-    .map((group) => {
-      const groupName = normalize(`${group.platform.name} ${group.category.name}`)
-      if (groupName.includes(keyword)) return group
-      return {
-        ...group,
-        servers: group.servers.filter(
-          (server) => normalize(server.name).includes(keyword) || String(server.id).startsWith(keyword),
-        ),
-      }
-    })
-    .filter((group) => group.servers.length > 0)
-}
 
 export function ServicesPage() {
   const { data, isError, refetch } = usePriceList()
@@ -41,11 +17,13 @@ export function ServicesPage() {
   const platform = params.get('nen-tang') ?? ''
   const search = params.get('tim') ?? ''
 
-  function setFilter(key: string, value: string) {
+  function setFilters(filters: Record<string, string>) {
     setParams(
       (current) => {
-        if (value) current.set(key, value)
-        else current.delete(key)
+        for (const [key, value] of Object.entries(filters)) {
+          if (value) current.set(key, value)
+          else current.delete(key)
+        }
         return current
       },
       { replace: true, preventScrollReset: true },
@@ -53,59 +31,63 @@ export function ServicesPage() {
   }
 
   const platforms = [...new Map(data?.map((group) => [group.platform.id, group.platform])).values()]
-  const groups = filterGroups(data ?? [], platform, search)
+  const groups = filterGroups(numberGroups(data ?? []), platform, search)
   const serverCount = groups.reduce((total, group) => total + group.servers.length, 0)
+
+  function renderContent() {
+    if (isError) return <ErrorState onRetry={() => void refetch()} />
+    if (!data) return <SkeletonRows rows={8} className="mt-3 h-[72px] rounded-2xl" />
+    if (groups.length === 0) {
+      return (
+        <EmptyState title="Không tìm thấy dịch vụ nào">
+          <Button variant="outline" size="sm" onClick={() => setFilters({ 'nen-tang': '', tim: '' })}>
+            Xóa bộ lọc
+          </Button>
+        </EmptyState>
+      )
+    }
+    return (
+      <div className="space-y-2.5">
+        {groups.map((group) => (
+          // Bắt đầu tìm thì mở lại mọi nhóm, để kết quả không nằm trong nhóm đang thu gọn.
+          <ServiceGroup key={`${group.category.id}-${search !== ''}`} group={group} />
+        ))}
+      </div>
+    )
+  }
 
   return (
     <>
       <PageHeader title="Danh sách dịch vụ" />
-      <section className="soft-card p-4 sm:p-5">
-        <div className="mb-4 flex gap-3 max-sm:flex-col sm:items-center sm:justify-between">
-          <p className="text-sm font-semibold text-ink-3">{data ? `${formatNumber(serverCount)} server` : !isError && 'Đang tải'}</p>
+      <section aria-label="Bảng giá" className={listPanelClass}>
+        <div className="mb-0.5 flex flex-wrap items-center gap-2.5">
+          <p className="mr-auto text-sm font-semibold text-ink-3 tabular-nums">
+            {data ? `${formatNumber(serverCount)} dịch vụ` : !isError && 'Đang tải'}
+          </p>
+          <div className="w-44">
+            <Select
+              controlSize="sm"
+              aria-label="Nền tảng"
+              value={platform}
+              onChange={(event) => setFilters({ 'nen-tang': event.target.value })}
+              className="font-normal"
+            >
+              <option value="">Tất cả nền tảng</option>
+              {platforms.map((item) => (
+                <option key={item.slug} value={item.slug}>
+                  {item.name}
+                </option>
+              ))}
+            </Select>
+          </div>
           <SearchInput
             value={search}
-            onSearch={(value) => setFilter('tim', value)}
-            placeholder="Tìm theo tên hoặc ID"
-            className="sm:w-72"
+            onSearch={(value) => setFilters({ tim: value })}
+            placeholder="Tìm theo tên, mã hoặc ID..."
+            className="w-full @2xl/rows:w-[300px]"
           />
         </div>
-
-        {isError ? (
-          <ErrorState onRetry={() => void refetch()} />
-        ) : !data ? (
-          <SkeletonRows rows={8} className="h-16" />
-        ) : (
-          <>
-            <div role="group" aria-label="Lọc theo nền tảng" className="mb-5 flex flex-wrap gap-2">
-              {[{ slug: '', name: 'Tất cả' }, ...platforms].map((item) => (
-                <button
-                  key={item.slug}
-                  type="button"
-                  aria-pressed={item.slug === platform}
-                  onClick={() => setFilter('nen-tang', item.slug)}
-                  className={cn(
-                    'inline-flex h-9 cursor-pointer items-center gap-2 rounded-full border px-3.5 text-[13px] font-semibold transition-colors',
-                    item.slug === platform
-                      ? 'border-primary bg-primary/12 text-primary-ink'
-                      : 'border-line bg-surface text-ink-2 hover:border-primary/50',
-                  )}
-                >
-                  {item.slug !== '' && <PlatformIcon slug={item.slug} size={18} />}
-                  {item.name}
-                </button>
-              ))}
-            </div>
-            {groups.length === 0 ? (
-              <EmptyState title="Không tìm thấy dịch vụ nào" />
-            ) : (
-              <div className="space-y-5">
-                {groups.map((group) => (
-                  <ServiceGroup key={group.category.id} group={group} />
-                ))}
-              </div>
-            )}
-          </>
-        )}
+        {renderContent()}
       </section>
     </>
   )

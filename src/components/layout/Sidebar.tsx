@@ -22,39 +22,42 @@ interface SidebarGroupProps {
   icon: ReactNode
   label: string
   links: NavLinkItem[]
+  hasCaret?: boolean
   isActive: boolean
   isOpen: boolean
   onToggle: () => void
   onNavigate?: () => void
 }
 
-function SidebarGroup({ icon, label, links, isActive, isOpen, onToggle, onNavigate }: SidebarGroupProps) {
+function SidebarGroup({ icon, label, links, hasCaret = true, isActive, isOpen, onToggle, onNavigate }: SidebarGroupProps) {
   return (
     <li>
       <button type="button" aria-expanded={isOpen} onClick={onToggle} className={itemClass(isActive)}>
         {icon}
         <span className="flex-1">{label}</span>
-        <CaretDownIcon size={15} weight="bold" aria-hidden className={cn('transition-transform duration-300', isOpen && 'rotate-180')} />
+        {hasCaret && (
+          <CaretDownIcon size={15} weight="bold" aria-hidden className={cn('transition-transform duration-300', isOpen && 'rotate-180')} />
+        )}
       </button>
       <div
         inert={!isOpen}
         className={cn('grid transition-[grid-template-rows] duration-300', isOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]')}
       >
-        <ul className="space-y-1 overflow-hidden">
+        <ul className="overflow-hidden">
           {links.map((link) => (
-            <li key={link.to} className="first:pt-1.5 last:pb-1.5">
+            <li key={link.to} className="first:pt-1">
               <NavLink
                 end
                 to={link.to}
                 onClick={onNavigate}
                 className={({ isActive: isCurrent }) =>
                   cn(
-                    'flex items-center gap-3.5 rounded-md py-2 pr-3 pl-5 text-sm font-medium transition-colors',
+                    'flex items-center gap-[17px] rounded-md py-3 pr-3 pl-[22px] text-sm font-medium transition-colors',
                     isCurrent ? 'text-primary-ink' : 'text-ink-2 hover:bg-primary/6 hover:text-primary-ink',
                   )
                 }
               >
-                <span aria-hidden className="mx-[3px] size-1.5 shrink-0 rounded-full bg-current" />
+                <span aria-hidden className="size-[5px] shrink-0 rounded-full bg-current" />
                 {link.label}
               </NavLink>
             </li>
@@ -107,7 +110,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
 
   return (
     <>
-      <div className="flex h-[72px] shrink-0 items-center justify-center border-b border-dashed border-line">
+      <div className="flex h-[72px] shrink-0 items-center justify-center border-b border-dashed border-chrome-line">
         <Logo onClick={onNavigate} />
       </div>
       <nav ref={navRef} aria-label="Menu chính" className="flex-1 overflow-y-auto overscroll-contain p-4">
@@ -119,6 +122,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
                 icon={<ItemIcon size={20} aria-hidden />}
                 label={label}
                 links={children}
+                hasCaret={false}
                 {...groupProps(HISTORY_KEY)}
               />
             ) : (

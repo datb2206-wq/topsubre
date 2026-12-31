@@ -2,11 +2,11 @@ import { type SubmitEvent, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { Button } from '@/components/ui/Button'
 import { Field } from '@/components/ui/Field'
-import { Input, PasswordInput } from '@/components/ui/Input'
+import { CodeInput, Input, PasswordInput } from '@/components/ui/Input'
 import { paths } from '@/config/paths'
 import { useLogin } from '@/hooks/use-auth'
 import { usePageTitle } from '@/hooks/use-page-title'
-import { IS_MOCK } from '@/lib/http'
+import { ApiError, IS_MOCK } from '@/lib/http'
 import { RememberRow } from './RememberRow'
 
 export function LoginPage() {
@@ -15,13 +15,25 @@ export function LoginPage() {
   const location = useLocation()
   const [identifier, setIdentifier] = useState('')
   const [password, setPassword] = useState('')
+  const [code, setCode] = useState('')
   const [remember, setRemember] = useState(true)
   const [hasSubmitted, setHasSubmitted] = useState(false)
+  const [needsCode, setNeedsCode] = useState(false)
+  // Lỗi ở ô mã hiện ngay dưới ô đó, các lỗi khác hiện chung phía trên nút.
+  const codeError = login.error instanceof ApiError ? login.error.fieldErrors.code : undefined
 
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
     setHasSubmitted(true)
-    if (identifier.trim() && password) login.mutate({ identifier: identifier.trim(), password, remember })
+    if (!identifier.trim() || !password) return
+    login.mutate(
+      { identifier: identifier.trim(), password, remember, code: code || undefined },
+      {
+        onError: (error) => {
+          if (error instanceof ApiError && error.fieldErrors.code) setNeedsCode(true)
+        },
+      },
+    )
   }
 
   return (
@@ -50,8 +62,13 @@ export function LoginPage() {
           />
         )}
       </Field>
+      {needsCode && (
+        <Field label="Mã xác thực" error={codeError}>
+          {(control) => <CodeInput {...control} value={code} onCodeChange={setCode} />}
+        </Field>
+      )}
       <RememberRow isChecked={remember} onChange={setRemember} />
-      {login.error && (
+      {login.error && !codeError && (
         <p role="alert" className="rounded-md bg-red-500/10 px-4 py-3 text-sm text-red-700 dark:text-red-300">
           {login.error.message}
         </p>

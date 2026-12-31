@@ -1,3 +1,4 @@
+import { LockKeyIcon } from '@phosphor-icons/react'
 import { type SubmitEvent, useState } from 'react'
 import { Button } from '@/components/ui/Button'
 import { Field } from '@/components/ui/Field'
@@ -6,8 +7,9 @@ import { useChangePassword } from '@/hooks/use-account'
 import { PASSWORD_MIN_LENGTH, validateConfirmation, validateNewPassword } from '@/lib/account-rules'
 import { ApiError } from '@/lib/http'
 import { toast } from '@/lib/toast'
+import type { User } from '@/types'
 
-export function ChangePasswordForm({ username }: { username: string }) {
+export function ChangePasswordForm({ user }: { user: User }) {
   const changePassword = useChangePassword()
   const [currentPassword, setCurrentPassword] = useState('')
   const [newPassword, setNewPassword] = useState('')
@@ -43,13 +45,15 @@ export function ChangePasswordForm({ username }: { username: string }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="space-y-4">
+    <form onSubmit={handleSubmit} noValidate className="space-y-4 text-sm">
       {/* Giúp trình quản lý mật khẩu biết đang đổi cho tài khoản nào. */}
-      <input type="text" name="username" value={username} autoComplete="username" readOnly hidden />
+      <input type="text" name="username" value={user.username} autoComplete="username" readOnly hidden />
       <Field label="Mật khẩu hiện tại" error={hasSubmitted ? (errors.current ?? serverErrors.currentPassword) : null}>
         {(control) => (
           <PasswordInput
             {...control}
+            isInset
+            placeholder="Nhập mật khẩu hiện tại"
             value={currentPassword}
             onChange={(event) => {
               setCurrentPassword(event.target.value)
@@ -59,27 +63,34 @@ export function ChangePasswordForm({ username }: { username: string }) {
           />
         )}
       </Field>
-      <Field label="Mật khẩu mới" error={hasSubmitted ? errors.next : null} hint={`Ít nhất ${PASSWORD_MIN_LENGTH} ký tự`}>
-        {(control) => (
-          <PasswordInput
-            {...control}
-            value={newPassword}
-            onChange={(event) => setNewPassword(event.target.value)}
-            autoComplete="new-password"
-          />
-        )}
-      </Field>
-      <Field label="Nhập lại mật khẩu mới" error={hasSubmitted ? errors.confirmation : null}>
-        {(control) => (
-          <PasswordInput
-            {...control}
-            value={confirmation}
-            onChange={(event) => setConfirmation(event.target.value)}
-            autoComplete="new-password"
-          />
-        )}
-      </Field>
-      <Button type="submit" size="lg" block isLoading={changePassword.isPending}>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label="Mật khẩu mới" error={hasSubmitted ? errors.next : null}>
+          {(control) => (
+            <PasswordInput
+              {...control}
+              isInset
+              placeholder={`Nhập mật khẩu mới, ít nhất ${PASSWORD_MIN_LENGTH} ký tự`}
+              value={newPassword}
+              onChange={(event) => setNewPassword(event.target.value)}
+              autoComplete="new-password"
+            />
+          )}
+        </Field>
+        <Field label="Nhập lại mật khẩu mới" error={hasSubmitted ? errors.confirmation : null}>
+          {(control) => (
+            <PasswordInput
+              {...control}
+              isInset
+              placeholder="Nhập lại mật khẩu mới"
+              value={confirmation}
+              onChange={(event) => setConfirmation(event.target.value)}
+              autoComplete="new-password"
+            />
+          )}
+        </Field>
+      </div>
+      <Button type="submit" variant="strong" size="form" isLoading={changePassword.isPending}>
+        {!changePassword.isPending && <LockKeyIcon size={18} weight="bold" aria-hidden />}
         Đổi mật khẩu
       </Button>
     </form>

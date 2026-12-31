@@ -48,6 +48,8 @@ export interface PostSummary {
   slug: string
   title: string
   excerpt: string
+  /** Ảnh bìa tỉ lệ 16:9, null thì hiện khung màu có icon. */
+  imageUrl: string | null
   createdAt: string
 }
 

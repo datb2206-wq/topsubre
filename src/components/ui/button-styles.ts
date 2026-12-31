@@ -2,6 +2,7 @@ import { cn } from '@/lib/cn'
 
 const variants = {
   primary: 'bg-primary text-white hover:bg-primary-hover',
+  strong: 'bg-strong text-white hover:bg-strong-hover',
   accent: 'bg-accent text-white hover:bg-accent-hover',
   outline: 'border border-line bg-surface text-ink-2 hover:border-primary hover:text-primary-ink',
   soft: 'bg-primary/10 text-primary-ink hover:bg-primary/20',
@@ -10,6 +11,12 @@ const variants = {
 const sizes = {
   sm: 'h-9 px-3.5 text-[13px]',
   md: 'h-10 px-4 text-sm',
+  /** Cao bằng các ô lọc đứng cạnh. */
+  field: 'h-[42px] px-4 text-[15px]',
+  /** Nút chính của form, đứng cạnh ô nhập cao 46px. */
+  form: 'h-11 px-[18px] text-[15px]',
+  /** Nút "Đã hiểu" của các popup thông báo. */
+  popup: 'h-[42px] px-6 text-base tracking-wide',
   lg: 'h-12 px-6 text-base',
 }
 

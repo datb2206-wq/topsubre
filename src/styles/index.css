@@ -9,6 +9,9 @@
 
   --color-primary: #8481ff;
   --color-primary-hover: #726ef8;
+  /* Tím đậm cho nút chính trong trang: chữ trắng trên nền này dễ đọc hơn màu chủ đạo. */
+  --color-strong: #5b58e4;
+  --color-strong-hover: #4a47cf;
   --color-accent: #4361ee;
   --color-accent-hover: #3550d3;
 }
@@ -18,12 +21,16 @@
   --bg: #fafafa;
   --surface: #ffffff;
   --surface-2: #f8fafc;
-  --line: #e4e4e7;
+  /* Khung web: sidebar, thanh đầu trang và chân trang. */
+  --chrome: #ffffff;
+  --chrome-line: #e4e4e7;
+  --line: #e2e8f0;
+  --line-strong: #d4d4d8;
   --ink: #18181b;
   --ink-2: #3f3f46;
-  --ink-3: #6b6b75;
-  /* Tím đậm hơn màu chủ đạo, dành cho chữ nhỏ trên nền sáng. */
-  --primary-ink: #5f5be8;
+  --ink-3: #5f6d84;
+  /* Màu chủ đạo dành cho chữ, đủ tương phản với nền của từng chế độ. */
+  --primary-ink: #5b58e4;
   --card-line: rgb(0 0 0 / 0.05);
   --card-shadow: 0 4px 20px rgb(0 0 0 / 0.04), 0 2px 6px rgb(0 0 0 / 0.02);
   --card-shadow-hover: 0 8px 30px rgb(0 0 0 / 0.08), 0 4px 10px rgb(0 0 0 / 0.04);
@@ -31,14 +38,17 @@
 
 .dark {
   color-scheme: dark;
-  --bg: #0c1222;
-  --surface: #151e32;
-  --surface-2: #111a2c;
-  --line: #2a3650;
-  --ink: #f4f4f7;
-  --ink-2: #d0d7e4;
-  --ink-3: #97a4ba;
-  --primary-ink: #aeacff;
+  --bg: #0f172a;
+  --surface: #182136;
+  --surface-2: #131c30;
+  --chrome: #09090b;
+  --chrome-line: #27272a;
+  --line: #29344b;
+  --line-strong: #3a4763;
+  --ink: #f4f4f5;
+  --ink-2: #d4d4d8;
+  --ink-3: #9aa7bd;
+  --primary-ink: #9a97ff;
   --card-line: rgb(255 255 255 / 0.06);
   --card-shadow: 0 4px 20px rgb(0 0 0 / 0.25);
   --card-shadow-hover: 0 8px 30px rgb(0 0 0 / 0.4);
@@ -48,6 +58,8 @@
   --color-bg: var(--bg);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
+  --color-chrome: var(--chrome);
+  --color-chrome-line: var(--chrome-line);
   --color-line: var(--line);
   --color-ink: var(--ink);
   --color-ink-2: var(--ink-2);
@@ -101,6 +113,17 @@
   border: 1px solid var(--card-line);
   border-radius: 16px;
   box-shadow: var(--card-shadow);
+}
+
+/* ---------- Mũi tên của ô chọn, vẽ lại để giống nhau trên mọi trình duyệt ---------- */
+
+@utility select-caret {
+  appearance: none;
+  padding-right: 34px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%237c899e' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3 5.5 5 5 5-5'/%3E%3C/svg%3E");
+  background-position: right 12px center;
+  background-size: 14px;
+  background-repeat: no-repeat;
 }
 
 /* ---------- Ô chọn hình tròn có dấu tích ---------- */

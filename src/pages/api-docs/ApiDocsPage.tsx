@@ -1,5 +1,6 @@
-import { CodeIcon, WebhooksLogoIcon } from '@phosphor-icons/react'
+import { CodeIcon, KeyIcon, WebhooksLogoIcon } from '@phosphor-icons/react'
 import { PageHeader } from '@/components/layout/PageHeader'
+import { ApiKeyPanel } from '@/components/shared/ApiKeyPanel'
 import { DetailList } from '@/components/shared/DetailList'
 import { GuestCard } from '@/components/shared/GuestCard'
 import { Card } from '@/components/ui/Card'
@@ -7,7 +8,6 @@ import { CopyButton } from '@/components/ui/CopyButton'
 import { useAuth } from '@/hooks/use-auth'
 import { IS_MOCK } from '@/lib/http'
 import { type ApiAction, apiActions } from './api-actions'
-import { ApiKeyCard } from './ApiKeyCard'
 
 const baseUrl = `${window.location.origin}/api/v2`
 
@@ -73,7 +73,9 @@ export function ApiDocsPage() {
             />
           </Card>
           {user ? (
-            <ApiKeyCard />
+            <Card title="API key của bạn" icon={KeyIcon} bodyClassName="p-5">
+              <ApiKeyPanel />
+            </Card>
           ) : (
             !isPending && (
               <GuestCard
