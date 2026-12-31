@@ -12,6 +12,7 @@ import type {
 
 export const accountService = {
   updateProfile: (input: UpdateProfileInput) => http.post<User>('/account/profile', input),
+  /** Đổi mật khẩu thì API key cũng được thay bằng khóa mới. */
   changePassword: (input: ChangePasswordInput) => http.post<null>('/account/password', input),
   apiKey: () => http.get<ApiKey>('/account/api-key'),
   /** Tạo khóa mới, khóa cũ hết hiệu lực ngay. */

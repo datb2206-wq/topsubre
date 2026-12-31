@@ -1,6 +1,6 @@
 import { BellRingingIcon } from '@phosphor-icons/react'
 import { useState } from 'react'
-import { LinkedText } from '@/components/shared/LinkedText'
+import { RichText } from '@/components/shared/RichText'
 import { Button } from '@/components/ui/Button'
 import { Modal } from '@/components/ui/Dialog'
 import { useAnnouncements } from '@/hooks/use-content'
@@ -40,7 +40,7 @@ export function AnnouncementPopup() {
       <div className="space-y-5 text-lg leading-7 font-bold italic max-sm:text-base">
         {popup.content.split(/\n{2,}/).map((paragraph, index) => (
           <p key={index} className={cn('whitespace-pre-line', paragraphColors[index % paragraphColors.length])}>
-            <LinkedText text={paragraph} />
+            <RichText text={paragraph} />
           </p>
         ))}
       </div>

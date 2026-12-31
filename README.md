@@ -26,11 +26,11 @@ Mở http://localhost:5173. Web đã đăng nhập sẵn bằng tài khoản m�
 
 ```
 src/
-  config/       Tên web, đường dẫn, menu, nhãn trạng thái, icon nền tảng
+  config/       Tên web, đường dẫn, menu, nhãn trạng thái
   types/        Kiểu dữ liệu, dùng làm khung khi thiết kế database
   routes/       Khai báo route, chặn trang theo đăng nhập và theo quyền
   pages/        Mỗi trang một thư mục
-  components/   ui (nút, ô nhập, hộp thoại), list (bộ lọc, dòng, bảng), shared (tiền, icon), layout (khung trang)
+  components/   ui (nút, ô nhập, hộp thoại), list (bộ lọc, dòng, bảng), shared (tiền, icon nền tảng, API key), layout (khung trang)
   hooks/        Lấy và gửi dữ liệu bằng TanStack Query
   services/     Mỗi nhóm API một file
   lib/          Gọi HTTP, công thức giá, định dạng, VietQR, xuất Excel, quy tắc kiểm tra đầu vào
@@ -54,7 +54,7 @@ Dữ liệu đi theo một đường: trang → `hooks` → `services` → `lib/
 | `POST /auth/logout` | | `null` |
 | `POST /auth/forgot-password` | `ForgotPasswordInput` | `null`, kể cả khi email không tồn tại |
 | `POST /account/profile` | `UpdateProfileInput` | `User` |
-| `POST /account/password` | `ChangePasswordInput` | `null` |
+| `POST /account/password` | `ChangePasswordInput` | `null`. API key cũng được thay bằng khóa mới |
 | `GET /account/api-key` | | `ApiKey` |
 | `POST /account/api-key` | | `ApiKey` mới, khóa cũ hết hiệu lực |
 | `GET /account/telegram` | | `TelegramStatus` |
@@ -69,7 +69,7 @@ Dữ liệu đi theo một đường: trang → `hooks` → `services` → `lib/
 | `GET /faqs` | | `Faq[]` |
 | `GET /posts` | | `PostSummary[]`, mới nhất trước |
 | `GET /posts/:slug` | | `Post`, hoặc 404 |
-| `GET /terms` | | `ContentSection[]` |
+| `GET /terms` | | `Terms`, các mục điều khoản và ghi chú cuối trang |
 | `GET /catalog` | | `CatalogPlatform[]`, dùng cho menu |
 | `GET /services` | | `PriceListGroup[]`, bảng giá đầy đủ |
 | `GET /services/:platform/:category` | | `CategoryDetail`, hoặc 404 |
@@ -97,6 +97,7 @@ Mọi phản hồi, kể cả lỗi, là JSON theo một trong hai dạng:
 - Biến `VITE_*` nằm trong file JS gửi cho khách, không đặt khóa bí mật ở đó.
 - Mọi số tiền là số nguyên VNĐ. Nút đổi sang USD chỉ quy đổi khi hiển thị, theo `usdRate` trong `src/config/site.ts`.
 - Mọi thời gian là chuỗi ISO 8601.
+- Thông báo, bài viết và điều khoản là chữ thường. Giao diện tự biến địa chỉ web thành link, `**chữ**` thành chữ đậm và chữ trong dấu nháy ngược thành mã.
 
 Những phần giao diện đã có nhưng còn chờ backend:
 
@@ -104,7 +105,7 @@ Những phần giao diện đã có nhưng còn chờ backend:
 - **Thông báo Telegram:** backend chạy bot, nhận mã trong link `TelegramConnect` khi khách bấm Start và lưu lại tài khoản Telegram đó.
 - **Bảo mật 2 lớp:** backend tạo khóa TOTP và kiểm tra mã 6 số lúc bật, lúc tắt và lúc đăng nhập.
 - **Quên mật khẩu:** backend gửi email và làm trang đặt mật khẩu mới.
-- **API cho khách kết nối:** backend làm địa chỉ `/api/v2` theo đúng tài liệu trên trang Kết nối API. Nội dung tài liệu nằm ở `src/pages/api-docs/api-actions.ts`.
+- **API cho khách kết nối:** backend làm sáu địa chỉ của API V1 và địa chỉ `/api/v2` theo đúng tài liệu trên trang Kết nối API. Nội dung tài liệu nằm ở `src/pages/api-docs/api-reference.ts`. Hai bản này xác thực bằng API key, không dùng cookie. V1 trả tiền bằng VNĐ, V2 trả bằng USD theo `usdRate`.
 
 Những việc backend phải tự làm, không tin dữ liệu từ trình duyệt:
 
@@ -127,22 +128,22 @@ Những việc backend phải tự làm, không tin dữ liệu từ trình duy�
 | Đơn hàng | `Order` |
 | Dịch vụ, server, giá | `Platform`, `ServiceCategory`, `ServiceServer` |
 | Thông báo, câu hỏi thường gặp | `Announcement`, `Faq` |
-| Banner, bài viết, điều khoản | `Banner`, `Post`, `ContentSection` |
+| Banner, bài viết, điều khoản | `Banner`, `Post`, `Terms` |
 | Cấu hình chung | Hiện nằm trong `src/config/site.ts`, cần chuyển thành API |
 
-Nền tảng mới thêm từ admin sẽ hiện icon mặc định, cho tới khi khai báo icon riêng trong `src/config/platforms.ts`.
+Nền tảng mới thêm từ admin sẽ hiện icon mặc định, cho tới khi vẽ icon riêng trong `src/components/shared/PlatformIcon.tsx`.
 
 ## Đổi thương hiệu
 
 | Cần đổi | Ở đâu |
 |---|---|
-| Tên web, link nhóm, link hỗ trợ, tỉ giá USD | `src/config/site.ts` |
+| Tên web, link nhóm, link hỗ trợ, địa chỉ API cho khách, tỉ giá USD | `src/config/site.ts` |
 | Tiêu đề và mô tả hiện trên Google | `index.html` |
 | Logo | `public/favicon.svg` |
 | Màu | Phần đầu `src/styles/index.css` |
 | Hình ở khung chào trên trang chủ | `src/assets/hero.webp` |
 | Nền trang đăng nhập | `src/assets/auth-background.webp` |
-| Dịch vụ, ngân hàng, thông báo, bài viết mẫu | `src/mocks/data/` |
+| Dịch vụ, ngân hàng, thông báo, bài viết, điều khoản mẫu | `src/mocks/data/` |
 | Ảnh banner và ảnh bìa bài viết mẫu | `src/mocks/assets/` |
 
 Hình ở khung chào, banner và ảnh bìa bài viết mẫu ghép từ bộ icon Fluent Emoji của Microsoft (giấy phép MIT, dùng thương mại được, cần giữ file `public/licenses.txt`). Nền trang đăng nhập vẽ lại từ ảnh CC0 của Poly Haven, dùng tự do.

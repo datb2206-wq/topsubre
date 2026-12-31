@@ -1,11 +1,11 @@
 import { DeviceMobileIcon, type Icon, KeyIcon, PaperPlaneTiltIcon, ShieldCheckIcon, UserIcon } from '@phosphor-icons/react'
 import type { ComponentType } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import { ApiKeyPanel } from '@/components/shared/ApiKeyPanel'
+import { paddedCardClass } from '@/components/ui/card-styles'
 import { useTelegram } from '@/hooks/use-account'
 import { cn } from '@/lib/cn'
 import type { User } from '@/types'
-import { accountCardClass } from './account-styles'
+import { ApiKeyPanel } from './ApiKeyPanel'
 import { ChangePasswordForm } from './ChangePasswordForm'
 import { ProfileInfo } from './ProfileInfo'
 import { TelegramPanel } from './TelegramPanel'
@@ -75,7 +75,7 @@ export function AccountSettings({ user }: { user: User }) {
 
   return (
     // Đổi --line cho các phần bên trong, vì ô nhập ở trang này có viền đậm hơn các trang khác.
-    <section className={cn(accountCardClass, 'min-w-0 *:[--line:var(--line-strong)]')}>
+    <section className={cn(paddedCardClass, 'min-w-0 *:[--line:var(--line-strong)]')}>
       <nav
         aria-label="Cài đặt tài khoản"
         className="relative -mt-1.5 flex gap-[21px] overflow-x-auto border-b border-line px-2.5 [scrollbar-width:none] max-sm:gap-3 max-sm:px-0"

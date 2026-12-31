@@ -532,6 +532,26 @@ const trafficWeb: CategorySeed[] = [
   },
 ]
 
+const googleMap: CategorySeed[] = [
+  {
+    id: 121,
+    slug: 'tang-luot-xem-anh',
+    name: 'Tăng Lượt Xem Ảnh',
+    codePrefix: 'gmview',
+    linkPlaceholder: 'https://maps.app.goo.gl/...',
+    notes: [{ tone: 'guide', text: 'Mở ảnh trong Google Maps, bấm Chia sẻ rồi sao chép link.' }],
+    servers: [server(12_101, 'Lượt xem ảnh địa điểm', 5500, [1000, 1_000_000], '50.000 / ngày', NO_WARRANTY)],
+  },
+  {
+    id: 122,
+    slug: 'tang-theo-doi',
+    name: 'Tăng Theo Dõi Local Guide',
+    codePrefix: 'gmsub',
+    linkPlaceholder: 'https://www.google.com/maps/contrib/...',
+    servers: [server(12_201, 'Theo dõi Local Guide', 52_000, [20, 5000], '300 / ngày', REFILL, { warrantyDays: 30 })],
+  },
+]
+
 const kwai: CategorySeed[] = [
   {
     id: 111,
@@ -589,6 +609,7 @@ export const platformSeeds: PlatformSeed[] = [
   { id: 8, slug: 'lazada', name: 'Lazada', categories: lazada },
   { id: 9, slug: 'threads', name: 'Threads', categories: threads },
   { id: 10, slug: 'traffic-web', name: 'Traffic Web', categories: trafficWeb },
+  { id: 13, slug: 'google-map', name: 'Google Map', categories: googleMap },
   { id: 11, slug: 'kwai', name: 'Kwai', categories: kwai },
   { id: 12, slug: 'soundcloud', name: 'SoundCloud', categories: soundcloud },
 ]

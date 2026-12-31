@@ -37,7 +37,7 @@ export function ChangePasswordForm({ user }: { user: User }) {
           setNewPassword('')
           setConfirmation('')
           setHasSubmitted(false)
-          toast.success('Đã đổi mật khẩu')
+          toast.success('Đã đổi mật khẩu và tạo API key mới')
         },
         onError: (error) => toast.error(error.message),
       },
@@ -89,10 +89,13 @@ export function ChangePasswordForm({ user }: { user: User }) {
           )}
         </Field>
       </div>
-      <Button type="submit" variant="strong" size="form" isLoading={changePassword.isPending}>
-        {!changePassword.isPending && <LockKeyIcon size={18} weight="bold" aria-hidden />}
-        Đổi mật khẩu
-      </Button>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+        <Button type="submit" variant="strong" size="form" isLoading={changePassword.isPending}>
+          {!changePassword.isPending && <LockKeyIcon size={18} weight="bold" aria-hidden />}
+          Đổi mật khẩu
+        </Button>
+        <p className="text-[13px] font-normal text-ink-3">API key cũng được đổi mới.</p>
+      </div>
     </form>
   )
 }

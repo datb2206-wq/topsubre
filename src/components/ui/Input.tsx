@@ -20,6 +20,22 @@ export function Input({ className, controlSize = 'md', ...props }: ComponentProp
   return <input className={cn(controlClass, sizes[controlSize], className)} {...props} />
 }
 
+/** Ô chỉ để xem và sao chép, ví dụ API key. */
+export function ReadOnlyInput({ className, ...props }: ComponentProps<'input'>) {
+  return (
+    <input
+      readOnly
+      spellCheck={false}
+      className={cn(
+        'h-[46px] w-full min-w-0 rounded-md border border-line bg-fill px-4 font-mono text-sm text-ink transition',
+        'placeholder:font-sans placeholder:text-ink-3 focus:border-primary focus:ring-3 focus:ring-primary/15 focus:outline-none',
+        className,
+      )}
+      {...props}
+    />
+  )
+}
+
 export function Textarea({ className, ...props }: ComponentProps<'textarea'>) {
   return <textarea className={cn(controlClass, 'block min-h-24 resize-y rounded-md px-4 py-3 font-medium', className)} {...props} />
 }

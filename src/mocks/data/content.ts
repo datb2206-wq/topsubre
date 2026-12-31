@@ -1,4 +1,4 @@
-import type { Announcement, Banner, ContentSection, Faq, Post } from '@/types'
+import type { Announcement, Banner, Faq, Post, Terms } from '@/types'
 import bannerDepositMobile from '../assets/banner-deposit-mobile.webp'
 import bannerDeposit from '../assets/banner-deposit.webp'
 import bannerServicesMobile from '../assets/banner-services-mobile.webp'
@@ -166,42 +166,76 @@ export const postSeeds: PostSeed[] = [
   },
 ]
 
-export const terms: ContentSection[] = [
-  {
-    title: 'Số dư và nạp tiền',
-    paragraphs: [
-      'Số dư trong tài khoản chỉ dùng để thanh toán dịch vụ trên hệ thống, không quy đổi ngược lại thành tiền mặt.',
-      'Khi chuyển khoản, bạn cần ghi đúng nội dung được cung cấp để hệ thống tự cộng tiền.',
-    ],
-  },
-  {
-    title: 'Sử dụng dịch vụ',
-    paragraphs: [
-      'Mỗi server có giá, giới hạn số lượng và lưu ý riêng. Bạn cần đọc phần mô tả trước khi đặt đơn.',
-      'Giá và trạng thái dịch vụ có thể thay đổi. Đơn đã đặt được giữ nguyên giá tại lúc đặt.',
-    ],
-  },
-  {
-    title: 'Trách nhiệm của người dùng',
-    paragraphs: [
-      'Không đặt đơn cho nội dung vi phạm pháp luật, lừa đảo, đồi trụy hoặc xâm phạm quyền của người khác.',
-      'Bạn chịu trách nhiệm về link, nội dung bình luận và mục đích sử dụng do mình cung cấp.',
-      'Bạn tự bảo quản mật khẩu và API key. Mọi đơn đặt từ tài khoản của bạn được tính là do bạn thực hiện.',
-    ],
-  },
-  {
-    title: 'Hủy đơn và hoàn tiền',
-    paragraphs: [
-      'Đơn bị lỗi hoặc bị hủy được hoàn phần chưa chạy vào số dư.',
-      'Đơn đã hoàn thành, hoặc đơn sai link do nhập nhầm, không được hoàn tiền.',
-    ],
-  },
-  {
-    title: 'Xử lý vi phạm',
-    paragraphs: ['Hệ thống có quyền từ chối đơn hàng hoặc khóa tài khoản khi phát hiện vi phạm các điều khoản trên.'],
-  },
-  {
-    title: 'Bảo mật thông tin',
-    paragraphs: ['Email, số điện thoại và lịch sử giao dịch chỉ dùng để vận hành dịch vụ và hỗ trợ khách hàng.'],
-  },
-]
+export const terms: Terms = {
+  sections: [
+    {
+      title: 'Quy định về VNĐ và USD',
+      paragraphs: [
+        'Số dư trong tài khoản là đơn vị quy ước của hệ thống, chỉ dùng để thanh toán các dịch vụ trên web này.',
+        'Số dư được tính và trừ bằng VNĐ. USD chỉ là số quy đổi để tiện theo dõi, theo tỉ giá hiện trên web.',
+        'Bạn nạp tiền qua những cách có trong trang Nạp tiền. Tiền đã nạp không rút lại hay đổi ngược thành tiền mặt được.',
+      ],
+    },
+    {
+      title: 'Quy định sử dụng dịch vụ',
+      paragraphs: [
+        'Số dư dùng được cho mọi dịch vụ đang mở trên hệ thống.',
+        'Mỗi server có giá, giới hạn số lượng và lưu ý riêng. Bạn cần đọc phần mô tả trước khi đặt đơn.',
+        'Giá, trạng thái dịch vụ và các quy định có thể thay đổi. Thay đổi quan trọng được đăng ở mục thông báo, đơn đã đặt giữ nguyên giá lúc đặt.',
+      ],
+    },
+    {
+      title: 'Trách nhiệm của người dùng',
+      paragraphs: [
+        '**Nghiêm cấm** đặt đơn cho nội dung vi phạm pháp luật, chính trị, đồi trụy, lừa đảo hoặc spam. Người cố tình vi phạm tự chịu trách nhiệm trước pháp luật và bị xử lý theo mục Xử lý vi phạm bên dưới.',
+        'Bạn nhập link, ID và số lượng chính xác trước khi đặt. Hệ thống không chịu trách nhiệm với đơn lỗi do thông tin sai.',
+        'Bạn tự bảo quản mật khẩu và API key. Mọi đơn đặt từ tài khoản của bạn được tính là do bạn thực hiện.',
+        'Gặp vấn đề với đơn hàng, hãy nhắn bộ phận hỗ trợ kèm ID đơn để được xử lý sớm.',
+      ],
+    },
+    {
+      title: 'Bản chất pháp lý của dịch vụ',
+      paragraphs: [
+        'Hệ thống chỉ cung cấp công cụ xử lý tự động. Link, ID, nội dung bình luận và mục đích sử dụng do bạn tự nhập và tự quyết định.',
+        'Chúng tôi không tạo, không sửa và không kiểm duyệt nội dung trên trang hoặc bài viết mà bạn đặt đơn, cũng không xác minh bạn có phải chủ của trang đó hay không.',
+        'Người đăng nội dung lên mạng xã hội là bạn hoặc bên thứ ba do bạn chọn, và người đó chịu trách nhiệm về nội dung.',
+        'Việc nhận và chạy một đơn hàng không có nghĩa là chúng tôi xác nhận hay đồng tình với nội dung được đặt.',
+      ],
+    },
+    {
+      title: 'Xử lý vi phạm',
+      paragraphs: [
+        'Khi phát hiện hoặc có lý do hợp lý để nghi ngờ vi phạm, chúng tôi có thể áp dụng ngay một hoặc nhiều biện pháp dưới đây mà không cần báo trước.',
+        'Từ chối, tạm dừng hoặc hủy đơn đang chạy.',
+        'Khóa tài khoản tạm thời hoặc vĩnh viễn, tạm giữ số dư.',
+        'Lưu nhật ký đơn hàng, địa chỉ IP và lịch sử giao dịch để làm việc với cơ quan chức năng.',
+        'Cung cấp thông tin cho cơ quan có thẩm quyền khi được yêu cầu.',
+        'Ngừng phục vụ vĩnh viễn.',
+      ],
+    },
+    {
+      title: 'Trách nhiệm của hệ thống',
+      paragraphs: [
+        'Cung cấp dịch vụ đúng với mô tả, tốc độ và bảo hành ghi ở từng server.',
+        'Tiếp nhận khiếu nại, báo lỗi và trả lời công bằng, rõ ràng.',
+        'Có quyền từ chối đơn vi phạm điều khoản hoặc không làm theo hướng dẫn.',
+      ],
+    },
+    {
+      title: 'Chính sách hoàn tiền',
+      paragraphs: [
+        'Tiền đã nạp vào tài khoản không được hoàn lại dưới mọi hình thức.',
+        'Đơn đã hoàn thành, hoặc đơn sai link do nhập nhầm, không được hoàn tiền.',
+        'Đơn bị lỗi hoặc bị hủy được hoàn phần chưa chạy vào số dư. Lỗi kỹ thuật từ phía hệ thống được xem xét bù thêm hoặc hoàn tiền tương ứng.',
+      ],
+    },
+    {
+      title: 'Chính sách bảo mật thông tin',
+      paragraphs: [
+        'Hệ thống lưu những thông tin cần cho việc phục vụ: email, số điện thoại, thông tin thanh toán, địa chỉ IP và lịch sử đơn hàng.',
+        'Thông tin của bạn được giữ kín và không chia sẻ cho bên thứ ba, trừ khi cơ quan pháp luật có thẩm quyền yêu cầu.',
+      ],
+    },
+  ],
+  note: 'Khi sử dụng dịch vụ, bạn xác nhận đã đọc, hiểu và đồng ý với toàn bộ điều khoản trên. Nếu không đồng ý, vui lòng ngừng sử dụng.',
+}

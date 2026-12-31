@@ -1,23 +1,62 @@
-import { CheckIcon, CopyIcon } from '@phosphor-icons/react'
+import { CheckIcon, CopyIcon, type IconWeight } from '@phosphor-icons/react'
 import { useState } from 'react'
 import { copyText } from '@/lib/clipboard'
 import { cn } from '@/lib/cn'
 import { toast } from '@/lib/toast'
 
+interface Look {
+  iconSize: number
+  iconWeight: IconWeight
+  className: string
+}
+
+const looks = {
+  soft: {
+    iconSize: 16,
+    iconWeight: 'bold',
+    className: 'h-8 min-w-8 rounded-lg bg-primary/10 px-2 text-[13px] font-semibold text-primary-ink hover:bg-primary hover:text-white',
+  },
+  /** Chỉ còn icon nhỏ, dùng khi đứng ngay cạnh mã. Lề âm để vùng bấm rộng hơn icon mà không đẩy chữ bên cạnh ra xa. */
+  inline: {
+    iconSize: 13,
+    iconWeight: 'regular',
+    className: '-m-1.5 p-1.5 text-ink-3 hover:text-primary-ink',
+  },
+  /** Nút nhỏ có viền, đứng lẫn trong một dòng. */
+  outline: {
+    iconSize: 13,
+    iconWeight: 'regular',
+    className:
+      'h-[26px] min-w-[26px] rounded-md border border-line bg-surface px-1.5 text-xs font-normal text-ink-2 hover:border-primary hover:text-primary-ink sm:px-2',
+  },
+  /** Ô vuông cao bằng ô nhập đứng cạnh. */
+  square: {
+    iconSize: 17,
+    iconWeight: 'regular',
+    className: 'size-[46px] rounded-md border border-line bg-surface text-ink-2 hover:border-primary hover:text-primary-ink',
+  },
+  /** Nút chính, cao bằng ô nhập đứng cạnh. */
+  strong: {
+    iconSize: 17,
+    iconWeight: 'bold',
+    className: 'h-[46px] rounded-md bg-strong px-5 text-[15px] font-semibold text-white hover:bg-strong-hover',
+  },
+} satisfies Record<string, Look>
+
 interface CopyButtonProps {
   value: string
   /** Tên của giá trị được sao chép, ví dụ "số tài khoản". */
   label: string
+  look?: keyof typeof looks
   /** Hiện chữ "Sao chép" bên cạnh icon. */
   hasText?: boolean
-  /** Chỉ còn icon nhỏ, dùng khi đứng ngay cạnh mã. */
-  isInline?: boolean
   className?: string
 }
 
-export function CopyButton({ value, label, hasText = false, isInline = false, className }: CopyButtonProps) {
+export function CopyButton({ value, label, look = 'soft', hasText = false, className }: CopyButtonProps) {
   const [isCopied, setIsCopied] = useState(false)
   const StateIcon = isCopied ? CheckIcon : CopyIcon
+  const { iconSize, iconWeight, className: lookClassName } = looks[look]
 
   async function handleCopy() {
     if (await copyText(value)) {
@@ -33,16 +72,18 @@ export function CopyButton({ value, label, hasText = false, isInline = false, cl
     <button
       type="button"
       onClick={handleCopy}
+      // Giá trị chưa tải xong thì chưa có gì để sao chép.
+      disabled={value === ''}
       aria-label={`Sao chép ${label}`}
       className={cn(
-        'inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 text-[13px] font-semibold transition-colors',
-        // Lề âm để vùng bấm rộng hơn icon mà không đẩy chữ bên cạnh ra xa.
-        isInline ? '-m-1.5 p-1.5 text-ink-3 hover:text-primary-ink' : 'h-8 min-w-8 rounded-lg bg-primary/10 px-2 text-primary-ink hover:bg-primary hover:text-white',
+        'inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap transition-colors',
+        'disabled:pointer-events-none disabled:opacity-55',
+        lookClassName,
         className,
       )}
     >
-      <StateIcon size={isInline ? 13 : 16} weight={isInline ? 'regular' : 'bold'} aria-hidden />
-      {hasText && (isCopied ? 'Đã chép' : 'Sao chép')}
+      <StateIcon size={iconSize} weight={iconWeight} aria-hidden />
+      {hasText && <span>{isCopied ? 'Đã chép' : 'Sao chép'}</span>}
     </button>
   )
 }

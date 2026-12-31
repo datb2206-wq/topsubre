@@ -6,15 +6,21 @@ const variants = {
   accent: 'bg-accent text-white hover:bg-accent-hover',
   outline: 'border border-line bg-surface text-ink-2 hover:border-primary hover:text-primary-ink',
   soft: 'bg-primary/10 text-primary-ink hover:bg-primary/20',
+  neutral: 'border border-line bg-fill text-ink hover:border-primary hover:text-primary-ink',
+  danger: 'border border-red-500/35 bg-surface text-red-600 hover:border-red-500 hover:bg-red-500/8 dark:text-red-400',
 }
 
 const sizes = {
   sm: 'h-9 px-3.5 text-[13px]',
   md: 'h-10 px-4 text-sm',
+  /** Nút trong thẻ của trang Kết nối API. */
+  card: 'h-10 px-[17px] text-[15px]',
   /** Cao bằng các ô lọc đứng cạnh. */
   field: 'h-[42px] px-4 text-[15px]',
   /** Nút chính của form, đứng cạnh ô nhập cao 46px. */
   form: 'h-11 px-[18px] text-[15px]',
+  /** Cao bằng ô nhập đứng cạnh. */
+  input: 'h-[46px] px-5 text-[15px]',
   /** Nút "Đã hiểu" của các popup thông báo. */
   popup: 'h-[42px] px-6 text-base tracking-wide',
   lg: 'h-12 px-6 text-base',

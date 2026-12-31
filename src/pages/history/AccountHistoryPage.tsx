@@ -6,7 +6,7 @@ import { FilterBar, FilterSearch, PeriodFilter, RefreshButton, SortFilter } from
 import { RecordList } from '@/components/list/RecordList'
 import { type Column, fluidColumn } from '@/components/list/RecordTable'
 import { MetaLine, type RowContent } from '@/components/list/RowLayout'
-import { LinkedText } from '@/components/shared/LinkedText'
+import { RichText } from '@/components/shared/RichText'
 import { Money } from '@/components/shared/Money'
 import { Badge } from '@/components/ui/Badge'
 import { buttonClass } from '@/components/ui/button-styles'
@@ -25,7 +25,7 @@ function TransactionCode({ code }: { code: string }) {
   return (
     <CodeBadge>
       {code}
-      <CopyButton isInline value={code} label="mã giao dịch" />
+      <CopyButton look="inline" value={code} label="mã giao dịch" />
     </CodeBadge>
   )
 }
@@ -74,7 +74,7 @@ function TransactionDetail({ item }: { item: Transaction }) {
           { label: 'Số dư trước', value: <Money value={item.balanceAfter - item.amount} /> },
           { label: 'Số dư sau', value: <Money value={item.balanceAfter} /> },
           { label: 'Thời gian', value: formatDateTime(item.createdAt) },
-          { label: 'Nội dung', isWide: true, value: <LinkedText text={item.description} /> },
+          { label: 'Nội dung', isWide: true, value: <RichText text={item.description} /> },
         ]}
       />
       <Link

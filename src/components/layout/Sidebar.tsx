@@ -127,8 +127,8 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
               />
             ) : (
               <li key={to}>
-                {/* Đang đọc một bài thì mục Bài viết vẫn sáng. */}
-                <NavLink end={to !== paths.posts} to={to} onClick={onNavigate} className={({ isActive }) => itemClass(isActive)}>
+                {/* Trang con vẫn làm sáng mục cha, trừ trang tạo đơn vì đã có nhóm nền tảng bên dưới. */}
+                <NavLink end={to === paths.services} to={to} onClick={onNavigate} className={({ isActive }) => itemClass(isActive)}>
                   <ItemIcon size={20} aria-hidden />
                   {label}
                 </NavLink>

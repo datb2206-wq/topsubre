@@ -12,6 +12,7 @@ export const paths = {
   post: (slug: string) => `/bai-viet/${slug}`,
   terms: '/dieu-khoan',
   apiDocs: '/ket-noi-api',
+  apiReference: '/ket-noi-api/tai-lieu',
   login: '/dang-nhap',
   register: '/dang-ky',
   forgotPassword: '/quen-mat-khau',

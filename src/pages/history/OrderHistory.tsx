@@ -35,7 +35,7 @@ function OrderCode({ code }: { code: string }) {
   return (
     <CodeBadge>
       {code}
-      <CopyButton isInline value={code} label="mã đơn" />
+      <CopyButton look="inline" value={code} label="mã đơn" />
     </CodeBadge>
   )
 }

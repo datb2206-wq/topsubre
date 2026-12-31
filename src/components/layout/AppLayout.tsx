@@ -26,7 +26,7 @@ export function AppLayout() {
 
       <div className="flex min-h-dvh flex-col max-lg:pb-[calc(4rem+env(safe-area-inset-bottom))] lg:pl-64">
         <Header onOpenMenu={() => setIsMenuOpen(true)} />
-        <main className="flex-1 p-3 pb-8">
+        <main className="flex-1 p-3">
           <Outlet />
         </main>
         <footer className="border-t border-chrome-line bg-chrome p-6 text-base font-semibold text-ink-2 max-lg:px-16 max-lg:text-center max-lg:text-[15px]">

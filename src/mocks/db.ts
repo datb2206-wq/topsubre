@@ -208,7 +208,7 @@ export interface Account {
 }
 
 export const createApiKey = () =>
-  Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) => byte.toString(16).padStart(2, '0')).join('')
+  Array.from(crypto.getRandomValues(new Uint8Array(32)), (byte) => byte.toString(16).padStart(2, '0')).join('')
 
 const sum = (values: number[]) => values.reduce((total, value) => total + value, 0)
 

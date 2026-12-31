@@ -2,6 +2,7 @@ import { CalendarBlankIcon } from '@phosphor-icons/react'
 import { Link, useParams } from 'react-router'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { ContentSections } from '@/components/shared/ContentSections'
+import { plainCardClass } from '@/components/ui/card-styles'
 import { PageLoader } from '@/components/ui/Spinner'
 import { ErrorState } from '@/components/ui/States'
 import { paths } from '@/config/paths'
@@ -12,7 +13,6 @@ import { ApiError } from '@/lib/http'
 import { NotFoundPage } from '../NotFoundPage'
 import { PostCover } from './PostCover'
 
-const cardClass = 'overflow-hidden rounded-2xl border border-line bg-surface shadow-[var(--card-shadow)]'
 const MAX_OTHER_POSTS = 5
 
 function OtherPosts({ currentSlug }: { currentSlug: string }) {
@@ -20,7 +20,7 @@ function OtherPosts({ currentSlug }: { currentSlug: string }) {
   const others = posts.filter((post) => post.slug !== currentSlug).slice(0, MAX_OTHER_POSTS)
   if (others.length === 0) return null
   return (
-    <aside className={cn(cardClass, 'p-5')}>
+    <aside className={cn(plainCardClass, 'p-5')}>
       <h2 className="text-base font-bold text-ink">Bài viết khác</h2>
       <ul className="mt-4 space-y-4">
         {others.map((post) => (
@@ -55,7 +55,7 @@ export function PostPage() {
     <>
       <PageHeader title={post.title} parents={[{ label: 'Blog & kiến thức', to: paths.posts }]} current="Chi tiết" />
       <div className="mx-auto grid grid-cols-1 max-w-[1240px] items-start gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
-        <article className={cardClass}>
+        <article className={cn(plainCardClass, 'overflow-hidden')}>
           <PostCover imageUrl={post.imageUrl} className="sm:aspect-21/9" />
           <div className="p-5 sm:p-7">
             <time dateTime={post.createdAt} className="flex items-center gap-1.5 text-[13px] font-normal text-ink-3">
@@ -63,7 +63,7 @@ export function PostPage() {
               {formatDate(post.createdAt)}
             </time>
             <p className="mt-3 mb-6 text-lg leading-relaxed text-ink">{post.excerpt}</p>
-            <ContentSections sections={post.sections} heading="h2" />
+            <ContentSections sections={post.sections} headingClassName="text-lg" />
           </div>
         </article>
         <OtherPosts currentSlug={post.slug} />

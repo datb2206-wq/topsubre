@@ -168,6 +168,8 @@ function changePassword({ body }: MockRequest): null {
     throw new MockError(422, 'Mật khẩu hiện tại không đúng', { currentPassword: 'Mật khẩu hiện tại không đúng' })
   }
   account.password = newPassword
+  // Mật khẩu có thể đã lộ nên khóa cũ cũng không dùng được nữa.
+  account.apiKey = createApiKey()
   return null
 }
 

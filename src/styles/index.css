@@ -21,6 +21,8 @@
   --bg: #fafafa;
   --surface: #ffffff;
   --surface-2: #f8fafc;
+  /* Nền xám của ô chỉ để xem và chữ dạng mã. */
+  --fill: #f4f4f5;
   /* Khung web: sidebar, thanh đầu trang và chân trang. */
   --chrome: #ffffff;
   --chrome-line: #e4e4e7;
@@ -41,6 +43,7 @@
   --bg: #0f172a;
   --surface: #182136;
   --surface-2: #131c30;
+  --fill: #222d45;
   --chrome: #09090b;
   --chrome-line: #27272a;
   --line: #29344b;
@@ -58,6 +61,7 @@
   --color-bg: var(--bg);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
+  --color-fill: var(--fill);
   --color-chrome: var(--chrome);
   --color-chrome-line: var(--chrome-line);
   --color-line: var(--line);
@@ -100,7 +104,8 @@
       animation-duration: 0.01ms !important;
       animation-delay: 0ms !important;
       animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
+      /* Tắt hẳn, vì thời lượng rất ngắn vẫn làm bố cục nháy một nhịp khi đổi cỡ màn hình. */
+      transition: none !important;
       scroll-behavior: auto !important;
     }
   }

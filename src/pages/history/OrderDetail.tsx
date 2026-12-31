@@ -26,7 +26,7 @@ export function OrderDetail({ order }: { order: Order }) {
             value: (
               <span className="flex items-start gap-2">
                 <span className="min-w-0 break-all">{order.link}</span>
-                <CopyButton isInline value={order.link} label="link" className="mt-0.5" />
+                <CopyButton look="inline" value={order.link} label="link" className="mt-0.5" />
               </span>
             ),
           },

@@ -3,12 +3,12 @@ import { Link } from 'react-router'
 import { Avatar } from '@/components/shared/Avatar'
 import { Money } from '@/components/shared/Money'
 import { buttonClass } from '@/components/ui/button-styles'
+import { paddedCardClass } from '@/components/ui/card-styles'
 import { userStatusLabels } from '@/config/labels'
 import { paths } from '@/config/paths'
 import { cn } from '@/lib/cn'
 import { formatDate, formatRelativeTime } from '@/lib/format'
 import type { User } from '@/types'
-import { accountCardClass } from './account-styles'
 
 interface Tile {
   key: 'balance' | 'totalDeposit' | 'totalSpent'
@@ -28,7 +28,7 @@ export function AccountSummary({ user }: { user: User }) {
   const { label, tone } = userStatusLabels[user.status]
   const isActive = tone === 'success'
   return (
-    <section className={accountCardClass}>
+    <section className={paddedCardClass}>
       <div className="flex flex-wrap items-center gap-4">
         <Avatar username={user.username} size={64} className="rounded-2xl bg-primary/12 text-primary-ink" />
         <div className="min-w-0 flex-1">

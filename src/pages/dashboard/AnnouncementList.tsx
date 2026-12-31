@@ -1,6 +1,6 @@
 import { BellRingingIcon, SealCheckIcon } from '@phosphor-icons/react'
 import { useState } from 'react'
-import { LinkedText } from '@/components/shared/LinkedText'
+import { RichText } from '@/components/shared/RichText'
 import { Badge } from '@/components/ui/Badge'
 import { Card } from '@/components/ui/Card'
 import { SkeletonRows } from '@/components/ui/Skeleton'
@@ -29,7 +29,7 @@ function AnnouncementItem({ announcement: { title, content, author, createdAt } 
         </div>
         <p className="text-[13px] font-semibold text-ink-2">{title}</p>
         <p className={cn('mt-0.5 text-xs leading-relaxed text-ink-2', isLong && !isExpanded ? 'line-clamp-2' : 'whitespace-pre-line')}>
-          <LinkedText text={content} />
+          <RichText text={content} />
         </p>
         {isLong && (
           <button

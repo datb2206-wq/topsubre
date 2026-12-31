@@ -40,7 +40,14 @@ export interface DashboardSummary {
 /** Một đoạn nội dung có tiêu đề, dùng cho bài viết và điều khoản. */
 export interface ContentSection {
   title: string
+  /** Mỗi đoạn là một dòng chữ thường, có thể chèn link, **chữ đậm** và `mã`. */
   paragraphs: string[]
+}
+
+export interface Terms {
+  sections: ContentSection[]
+  /** Ghi chú cuối trang. */
+  note: string
 }
 
 export interface PostSummary {

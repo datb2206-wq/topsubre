@@ -45,6 +45,10 @@ export const router = createBrowserRouter([
         lazy: async () => ({ Component: (await import('@/pages/api-docs/ApiDocsPage')).ApiDocsPage }),
       },
       {
+        path: paths.apiReference,
+        lazy: async () => ({ Component: (await import('@/pages/api-docs/ApiReferencePage')).ApiReferencePage }),
+      },
+      {
         element: <RequireAuth />,
         children: [
           {

@@ -6,6 +6,8 @@ export const site = {
   groupUrl: 'https://t.me/',
   /** Kênh hỗ trợ khách hàng. */
   supportUrl: 'https://zalo.me/',
+  /** Địa chỉ để khách nối API, ví dụ https://api.tenmien.com. Để trống là dùng luôn địa chỉ của web. */
+  apiUrl: '',
   /** Số VNĐ đổi 1 USD, chỉ dùng để hiển thị giá. Đơn hàng luôn tính bằng VNĐ. */
   usdRate: 26_000,
 }

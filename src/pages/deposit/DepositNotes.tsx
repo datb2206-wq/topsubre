@@ -1,7 +1,7 @@
 import { WalletIcon, WarningIcon } from '@phosphor-icons/react'
 import { useState } from 'react'
 import { useLocation } from 'react-router'
-import { LinkedText } from '@/components/shared/LinkedText'
+import { RichText } from '@/components/shared/RichText'
 import { Button } from '@/components/ui/Button'
 import { Modal } from '@/components/ui/Dialog'
 
@@ -14,7 +14,7 @@ function NoteList({ notes, className }: { notes: string[]; className: string }) 
         <li key={note} className={noteClass}>
           <span aria-hidden>✦</span>
           <span>
-            <LinkedText text={note} />
+            <RichText text={note} />
           </span>
         </li>
       ))}

@@ -16,7 +16,12 @@ export function useUpdateProfile() {
 }
 
 export function useChangePassword() {
-  return useMutation({ mutationFn: accountService.changePassword })
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: accountService.changePassword,
+    // API key đổi theo mật khẩu.
+    onSuccess: () => void queryClient.resetQueries({ queryKey: queryKeys.apiKey }),
+  })
 }
 
 export function useApiKey() {

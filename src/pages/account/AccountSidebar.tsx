@@ -1,8 +1,8 @@
 import { CaretRightIcon, CodeIcon, type Icon, PackageIcon, PlusCircleIcon, ReceiptIcon, ShieldStarIcon } from '@phosphor-icons/react'
 import { Link } from 'react-router'
+import { paddedCardClass } from '@/components/ui/card-styles'
 import { paths } from '@/config/paths'
 import { cn } from '@/lib/cn'
-import { accountCardClass } from './account-styles'
 
 interface Shortcut {
   label: string
@@ -28,7 +28,7 @@ const tips = [
 export function AccountSidebar() {
   return (
     <div className="space-y-5">
-      <section className={cn(accountCardClass, 'sm:pb-4')}>
+      <section className={cn(paddedCardClass, 'sm:pb-4')}>
         <h2 className="text-base leading-6 font-bold text-ink">Lối tắt</h2>
         <ul className="mt-2">
           {shortcuts.map(({ label, to, icon: ShortcutIcon, iconClassName }) => (
@@ -44,7 +44,7 @@ export function AccountSidebar() {
           ))}
         </ul>
       </section>
-      <section className={accountCardClass}>
+      <section className={paddedCardClass}>
         <h2 className="flex items-center gap-2 text-base leading-6 font-bold text-ink">
           <ShieldStarIcon size={18} weight="duotone" aria-hidden className="text-primary" />
           Giữ tài khoản an toàn
