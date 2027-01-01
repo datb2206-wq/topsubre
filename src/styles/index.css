@@ -27,12 +27,16 @@
   --chrome: #ffffff;
   --chrome-line: #e4e4e7;
   --line: #e2e8f0;
+  /* Viền xám không ngả xanh, của các thẻ dùng plainCardClass. */
+  --line-neutral: #e4e4e7;
   --line-strong: #d4d4d8;
   --ink: #18181b;
   --ink-2: #3f3f46;
   --ink-3: #5f6d84;
   /* Màu chủ đạo dành cho chữ, đủ tương phản với nền của từng chế độ. */
   --primary-ink: #5b58e4;
+  /* Đậm hơn nữa, cho chữ dạng mã và tab đang chọn trên nền tím nhạt. */
+  --primary-deep: #3f3dc2;
   --card-line: rgb(0 0 0 / 0.05);
   --card-shadow: 0 4px 20px rgb(0 0 0 / 0.04), 0 2px 6px rgb(0 0 0 / 0.02);
   --card-shadow-hover: 0 8px 30px rgb(0 0 0 / 0.08), 0 4px 10px rgb(0 0 0 / 0.04);
@@ -47,11 +51,13 @@
   --chrome: #09090b;
   --chrome-line: #27272a;
   --line: #29344b;
+  --line-neutral: #29344b;
   --line-strong: #3a4763;
   --ink: #f4f4f5;
   --ink-2: #d4d4d8;
   --ink-3: #9aa7bd;
   --primary-ink: #9a97ff;
+  --primary-deep: #b5b3ff;
   --card-line: rgb(255 255 255 / 0.06);
   --card-shadow: 0 4px 20px rgb(0 0 0 / 0.25);
   --card-shadow-hover: 0 8px 30px rgb(0 0 0 / 0.4);
@@ -69,6 +75,7 @@
   --color-ink-2: var(--ink-2);
   --color-ink-3: var(--ink-3);
   --color-primary-ink: var(--primary-ink);
+  --color-primary-deep: var(--primary-deep);
 }
 
 /* ---------- Nền tảng ---------- */

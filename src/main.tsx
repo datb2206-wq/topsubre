@@ -14,7 +14,8 @@ if (!root) throw new Error('Thiếu thẻ #root trong index.html')
 createRoot(root).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
+      {/* useTransitions: vừa bấm link là useNavigation() biết ngay, kể cả khi máy chậm đang bận vẽ. */}
+      <RouterProvider router={router} useTransitions />
       <Toaster />
     </QueryClientProvider>
   </StrictMode>,

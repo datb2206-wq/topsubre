@@ -37,7 +37,7 @@ function GuestKey() {
 
 function VersionTabs({ currentSlug }: { currentSlug: string }) {
   return (
-    <nav aria-label="Phiên bản API" className="flex gap-1 rounded-xl border border-line bg-surface p-[3px] max-sm:w-full">
+    <nav aria-label="Phiên bản API" className="flex gap-1 rounded-xl border border-line bg-surface p-[3px] [--line:var(--line-neutral)] max-sm:w-full">
       {apiVersions.map(({ slug, name, label, icon: TabIcon }) => {
         const isCurrent = slug === currentSlug
         return (
@@ -49,12 +49,12 @@ function VersionTabs({ currentSlug }: { currentSlug: string }) {
             aria-current={isCurrent ? 'page' : undefined}
             className={cn(
               'flex h-[43px] items-center justify-center gap-[7px] rounded-[9px] px-[17px] text-[15px] font-semibold whitespace-nowrap transition-colors max-sm:flex-1 max-sm:px-2',
-              isCurrent ? 'bg-primary/12 text-primary-ink' : 'text-ink-2 hover:bg-primary/6 hover:text-primary-ink',
+              isCurrent ? 'bg-primary/12 text-primary-deep' : 'text-ink-2 hover:bg-primary/6 hover:text-primary-deep',
             )}
           >
-            <TabIcon size={15} weight={isCurrent ? 'duotone' : 'regular'} aria-hidden />
+            <TabIcon size={16} weight="bold" aria-hidden />
             {name}
-            <span className={cn('text-xs font-normal max-[400px]:hidden', !isCurrent && 'text-ink-3')}>{label}</span>
+            <span className={cn('mb-[3px] text-xs font-normal max-[400px]:hidden', isCurrent ? 'opacity-80' : 'text-ink-3')}>{label}</span>
           </Link>
         )
       })}

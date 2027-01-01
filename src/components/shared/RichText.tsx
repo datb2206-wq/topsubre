@@ -13,7 +13,7 @@ export function RichText({ text }: { text: string }) {
     }
     if (part.startsWith('`')) {
       return (
-        <code key={index} className="rounded-[5px] bg-fill box-decoration-clone px-1.5 py-0.5 font-mono text-[13px] break-words text-primary-ink">
+        <code key={index} className="rounded-[5px] bg-fill box-decoration-clone px-2 py-0.5 font-mono text-[13px] break-words text-primary-deep">
           {part.slice(1, -1)}
         </code>
       )

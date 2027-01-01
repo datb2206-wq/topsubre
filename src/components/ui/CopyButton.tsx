@@ -14,7 +14,7 @@ const looks = {
   soft: {
     iconSize: 16,
     iconWeight: 'bold',
-    className: 'h-8 min-w-8 rounded-lg bg-primary/10 px-2 text-[13px] font-semibold text-primary-ink hover:bg-primary hover:text-white',
+    className: 'h-8 min-w-8 gap-1.5 rounded-lg bg-primary/10 px-2 text-[13px] font-semibold text-primary-ink hover:bg-primary hover:text-white',
   },
   /** Chỉ còn icon nhỏ, dùng khi đứng ngay cạnh mã. Lề âm để vùng bấm rộng hơn icon mà không đẩy chữ bên cạnh ra xa. */
   inline: {
@@ -25,9 +25,9 @@ const looks = {
   /** Nút nhỏ có viền, đứng lẫn trong một dòng. */
   outline: {
     iconSize: 13,
-    iconWeight: 'regular',
+    iconWeight: 'bold',
     className:
-      'h-[26px] min-w-[26px] rounded-md border border-line bg-surface px-1.5 text-xs font-normal text-ink-2 hover:border-primary hover:text-primary-ink sm:px-2',
+      'h-[26px] min-w-[26px] gap-1 rounded-lg border border-line px-[5px] text-xs font-normal text-ink-2 hover:border-primary hover:text-primary-ink sm:px-[7px]',
   },
   /** Ô vuông cao bằng ô nhập đứng cạnh. */
   square: {
@@ -39,7 +39,7 @@ const looks = {
   strong: {
     iconSize: 17,
     iconWeight: 'bold',
-    className: 'h-[46px] rounded-md bg-strong px-5 text-[15px] font-semibold text-white hover:bg-strong-hover',
+    className: 'h-[46px] gap-1.5 rounded-md bg-strong px-5 text-[15px] font-semibold text-white hover:bg-strong-hover',
   },
 } satisfies Record<string, Look>
 
@@ -76,7 +76,7 @@ export function CopyButton({ value, label, look = 'soft', hasText = false, class
       disabled={value === ''}
       aria-label={`Sao chép ${label}`}
       className={cn(
-        'inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap transition-colors',
+        'inline-flex shrink-0 cursor-pointer items-center justify-center whitespace-nowrap transition-colors',
         'disabled:pointer-events-none disabled:opacity-55',
         lookClassName,
         className,

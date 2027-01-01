@@ -105,7 +105,7 @@ Những phần giao diện đã có nhưng còn chờ backend:
 - **Thông báo Telegram:** backend chạy bot, nhận mã trong link `TelegramConnect` khi khách bấm Start và lưu lại tài khoản Telegram đó.
 - **Bảo mật 2 lớp:** backend tạo khóa TOTP và kiểm tra mã 6 số lúc bật, lúc tắt và lúc đăng nhập.
 - **Quên mật khẩu:** backend gửi email và làm trang đặt mật khẩu mới.
-- **API cho khách kết nối:** backend làm sáu địa chỉ của API V1 và địa chỉ `/api/v2` theo đúng tài liệu trên trang Kết nối API. Nội dung tài liệu nằm ở `src/pages/api-docs/api-reference.ts`. Hai bản này xác thực bằng API key, không dùng cookie. V1 trả tiền bằng VNĐ, V2 trả bằng USD theo `usdRate`.
+- **API cho khách kết nối:** backend làm sáu địa chỉ của API V1 và địa chỉ `/api/v2` với bốn `action` (`balance`, `services`, `add`, `status`) theo đúng tài liệu trên trang Kết nối API. Nội dung tài liệu nằm ở `src/pages/api-docs/api-reference.ts`. Hai bản này xác thực bằng API key, không dùng cookie. V1 trả tiền bằng VNĐ, V2 trả bằng USD theo `usdRate`. Tài liệu hướng dẫn gửi V2 bằng JSON, nhưng backend nên nhận cả form data vì nhiều phần mềm SMM có sẵn gửi kiểu đó.
 
 Những việc backend phải tự làm, không tin dữ liệu từ trình duyệt:
 

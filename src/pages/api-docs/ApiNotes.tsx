@@ -20,7 +20,7 @@ export function ApiNotes() {
         <WarningCircleIcon size={15} weight="duotone" aria-hidden className="shrink-0 text-amber-500" />
         Lưu ý quan trọng
       </h2>
-      <ul className="mt-3 text-sm leading-5 font-normal max-sm:space-y-1.5">
+      <ul className="mt-[15px] text-sm leading-5 font-normal max-sm:space-y-1.5">
         {notes.map(({ icon: NoteIcon, color, text }) => (
           <li key={text} className="flex gap-2">
             <NoteIcon size={15} weight="bold" aria-hidden className={cn('mt-[2.5px] shrink-0', color)} />

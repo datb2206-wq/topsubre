@@ -32,11 +32,16 @@ export function EndpointCard({ endpoint, isInitiallyOpen = false }: EndpointCard
   const [isOpen, setIsOpen] = useState(isInitiallyOpen)
   const titleId = useId()
   const bodyId = useId()
-  const { id, title, path, action, isJson, params, response, note } = endpoint
+  const { id, title, path, action, formatNote, params, response, note } = endpoint
 
   return (
     <section id={id} className={cn(plainCardClass, 'scroll-mt-24')}>
-      <header className="relative flex flex-wrap items-center gap-x-2.5 gap-y-2 px-3.5 py-[17px] sm:gap-x-3 sm:px-[18px]">
+      <header
+        className={cn(
+          'relative flex flex-wrap items-center gap-x-2.5 gap-y-2 rounded-t-[15px] px-3.5 py-[17px] transition-colors hover:bg-fill sm:gap-x-3 sm:px-[18px]',
+          !isOpen && 'rounded-b-[15px]',
+        )}
+      >
         {/* Vùng bấm phủ cả dòng, trừ nút sao chép nằm phía trên. */}
         <button
           type="button"
@@ -47,7 +52,7 @@ export function EndpointCard({ endpoint, isInitiallyOpen = false }: EndpointCard
           className="flex cursor-pointer items-center gap-3 after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-primary"
         >
           <CaretRightIcon size={16} aria-hidden className={cn('text-ink-3 transition-transform', isOpen && 'rotate-90')} />
-          <span className="grid h-[23px] place-items-center rounded-md bg-blue-500/12 px-2 text-[11px] font-bold text-blue-700 dark:text-blue-300">
+          <span className="grid h-[23px] place-items-center rounded-md bg-blue-500/12 px-2 text-[11px] font-bold tracking-[0.04em] text-blue-700 dark:text-blue-300">
             POST
           </span>
         </button>
@@ -58,11 +63,11 @@ export function EndpointCard({ endpoint, isInitiallyOpen = false }: EndpointCard
         </code>
         <CopyButton look="outline" hasText value={apiBaseUrl + path} label="địa chỉ" className="relative max-sm:[&>span]:hidden" />
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 max-sm:basis-full">
+          {action && <p className="text-xs font-semibold text-ink-3 sm:px-2">action: {action}</p>}
           <h3 id={titleId} className="text-sm font-semibold text-ink-2">
             {title}
-            {isJson && <span className="text-red-600 dark:text-red-400"> (gửi bằng raw JSON)</span>}
+            {formatNote && <span className="text-red-600 dark:text-red-400"> ({formatNote})</span>}
           </h3>
-          {action && <code className="rounded-md bg-primary/10 px-2 font-mono text-[13px] leading-[21px] text-primary-ink">{action}</code>}
         </div>
       </header>
       <div id={bodyId} hidden={!isOpen} className="border-t border-line p-4 sm:px-6 sm:py-5">

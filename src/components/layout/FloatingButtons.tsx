@@ -4,7 +4,7 @@ import { useTheme } from '@/hooks/use-theme'
 import { cn } from '@/lib/cn'
 
 /** Cuộn quá mức này thì hiện nút lên đầu trang. */
-const SCROLL_THRESHOLD = 200
+const SCROLL_THRESHOLD = 100
 
 function scrollToTop() {
   const isMotionReduced = matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -33,10 +33,10 @@ export function FloatingButtons({ className }: { className?: string }) {
         onClick={scrollToTop}
         className={cn(
           'grid w-10 cursor-pointer place-items-center rounded-t-full text-primary-ink transition-all duration-300',
-          isScrolled ? 'h-9 opacity-100' : 'h-0 opacity-0',
+          isScrolled ? 'h-8 opacity-100' : 'h-0 opacity-0',
         )}
       >
-        <CaretUpIcon size={18} weight="bold" aria-hidden />
+        <CaretUpIcon size={18} aria-hidden />
       </button>
       <button
         type="button"
@@ -44,7 +44,7 @@ export function FloatingButtons({ className }: { className?: string }) {
         aria-label={isDark ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'}
         className="grid size-10 cursor-pointer place-items-center rounded-full bg-primary text-white transition-colors hover:bg-primary-hover"
       >
-        <ThemeIcon size={20} aria-hidden />
+        <ThemeIcon size={17} weight="bold" aria-hidden />
       </button>
     </div>
   )
