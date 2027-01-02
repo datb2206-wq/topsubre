@@ -156,7 +156,9 @@ Hình ở khung chào, banner và ảnh bìa bài viết mẫu ghép từ bộ i
 
 Đặt `VITE_USE_MOCK=false`, chạy `npm run build`, rồi tải nội dung thư mục `dist/` lên. Bản build với `VITE_USE_MOCK=true` chỉ để xem thử.
 
-Hosting phải trả về `index.html` cho mọi đường dẫn không phải là file. Thiếu bước này, khách tải lại ở trang con sẽ gặp lỗi 404.
+Vercel: vào https://vercel.com/new, chọn repo này rồi bấm Deploy, không phải chỉnh gì. Từ đó mỗi lần đẩy code lên nhánh `main` là web tự cập nhật. File `vercel.json` đang để web chạy bằng dữ liệu mẫu. Khi có backend, thêm biến môi trường `VITE_USE_MOCK=false` và `VITE_API_URL` trong phần cài đặt của dự án trên Vercel rồi deploy lại.
+
+Hosting khác phải trả về `index.html` cho mọi đường dẫn không phải là file. Thiếu bước này, khách tải lại ở trang con sẽ gặp lỗi 404.
 
 Nginx:
 
