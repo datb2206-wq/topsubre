@@ -3,7 +3,7 @@ import { Fragment } from 'react'
 import { Link } from 'react-router'
 import type { NavLink } from '@/config/navigation'
 import { paths } from '@/config/paths'
-import { site } from '@/config/site'
+import { useSite } from '@/hooks/use-site'
 import { cn } from '@/lib/cn'
 
 interface BreadcrumbProps {
@@ -16,6 +16,7 @@ interface BreadcrumbProps {
 
 /** Thanh đường dẫn. Màu của các cấp cha đặt ở `className`. */
 export function Breadcrumb({ parents = [], current, className, currentClassName }: BreadcrumbProps) {
+  const site = useSite()
   return (
     <nav aria-label="Đường dẫn" className={cn('flex items-center gap-2.5 text-sm whitespace-nowrap', className)}>
       {[{ label: site.name, to: paths.home }, ...parents].map((parent) => (

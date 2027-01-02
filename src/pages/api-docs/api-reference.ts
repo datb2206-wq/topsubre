@@ -1,8 +1,8 @@
 import { type Icon, LightningIcon, RocketIcon } from '@phosphor-icons/react'
-import { site } from '@/config/site'
+import { publicApiUrl } from '@/config/site'
 
 /** Địa chỉ gốc mà khách ghép với đường dẫn của từng endpoint. */
-export const apiBaseUrl = site.apiUrl || window.location.origin
+export const apiBaseUrl = publicApiUrl || window.location.origin
 
 export interface ApiParam {
   name: string

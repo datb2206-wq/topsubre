@@ -1,4 +1,4 @@
-import type { OrderStatus } from './order'
+import type { OrderStatus } from './order.ts'
 
 export interface Announcement {
   id: number

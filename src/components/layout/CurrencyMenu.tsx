@@ -1,6 +1,5 @@
 import { CurrencyCircleDollarIcon, CurrencyDollarIcon, type Icon } from '@phosphor-icons/react'
 import { Dropdown } from '@/components/ui/Dropdown'
-import { site } from '@/config/site'
 import { useCurrency } from '@/hooks/use-currency'
 import { cn } from '@/lib/cn'
 import { type Currency, formatMoney } from '@/lib/format'
@@ -13,7 +12,7 @@ const options: Array<{ currency: Currency; label: string; icon: Icon }> = [
 
 /** Chọn loại tiền để xem giá. Hệ thống vẫn thu và trừ tiền bằng VNĐ. */
 export function CurrencyMenu({ className }: { className?: string }) {
-  const { currency, setCurrency } = useCurrency()
+  const { currency, usdRate, setCurrency } = useCurrency()
   return (
     <Dropdown
       label="Đổi loại tiền"
@@ -42,7 +41,7 @@ export function CurrencyMenu({ className }: { className?: string }) {
             </button>
           ))}
           <p className="mt-1.5 border-t border-line/70 px-3 pt-2 pb-1 text-xs whitespace-nowrap text-ink-3">
-            1 USD = {formatMoney(site.usdRate)}
+            1 USD = {formatMoney(usdRate)}
           </p>
         </>
       )}

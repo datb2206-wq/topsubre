@@ -2,9 +2,9 @@ import { HourglassMediumIcon, TimerIcon } from '@phosphor-icons/react'
 import { type ReactNode, useState } from 'react'
 import { Link } from 'react-router'
 import { SuccessMark } from '@/components/shared/SuccessMark'
+import { SupportLink } from '@/components/shared/SupportLink'
 import { buttonClass } from '@/components/ui/button-styles'
 import { paths } from '@/config/paths'
-import { site } from '@/config/site'
 import { useAuth } from '@/hooks/use-auth'
 import { useCountdown } from '@/hooks/use-countdown'
 import { cn } from '@/lib/cn'
@@ -44,12 +44,6 @@ function Countdown({ until }: { until: string }) {
   )
 }
 
-const supportLink = (
-  <a href={site.supportUrl} target="_blank" rel="noreferrer" className="font-semibold text-primary-ink underline underline-offset-2">
-    nhắn hỗ trợ
-  </a>
-)
-
 /** Tình trạng hóa đơn: đang chờ tiền, đã cộng tiền hoặc hết hạn. */
 export function InvoiceStatus({ invoice }: { invoice: DepositInvoice }) {
   const { user } = useAuth()
@@ -86,7 +80,7 @@ export function InvoiceStatus({ invoice }: { invoice: DepositInvoice }) {
         }
         title="Hóa đơn đã hết hạn"
       >
-        <p>Không chuyển tiền theo hóa đơn này nữa. Nếu bạn đã chuyển rồi, hãy {supportLink} kèm mã hóa đơn.</p>
+        <p>Không chuyển tiền theo hóa đơn này nữa. Nếu bạn đã chuyển rồi, hãy <SupportLink>nhắn hỗ trợ</SupportLink> kèm mã hóa đơn.</p>
         <Link to={paths.deposit} className={buttonClass({ variant: 'strong', block: true })}>
           Tạo hóa đơn mới
         </Link>
@@ -111,7 +105,7 @@ export function InvoiceStatus({ invoice }: { invoice: DepositInvoice }) {
         </p>
       )}
       <p>
-        Đã chuyển mà chưa thấy tiền? Hãy {supportLink} kèm mã hóa đơn và ảnh biên lai.
+        Đã chuyển mà chưa thấy tiền? Hãy <SupportLink>nhắn hỗ trợ</SupportLink> kèm mã hóa đơn và ảnh biên lai.
       </p>
     </StatusPanel>
   )

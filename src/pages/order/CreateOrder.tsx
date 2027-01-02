@@ -23,7 +23,7 @@ export function CreateOrder({ detail }: { detail: CategoryDetail }) {
     return (
       <section className={panelClass}>
         <EmptyState icon={WrenchIcon} title="Dịch vụ đang tạm ngừng nhận đơn">
-          <p className="text-sm font-normal text-ink-3">Mọi server của mục này đang bảo trì, vui lòng quay lại sau.</p>
+          <p className="text-sm font-normal text-ink-3">Mục này hiện chưa có server nào nhận đơn, vui lòng quay lại sau.</p>
         </EmptyState>
       </section>
     )

@@ -1,5 +1,5 @@
-import { WalletIcon } from '@phosphor-icons/react'
-import { type SubmitEvent, useId, useState } from 'react'
+import { GiftIcon, WalletIcon } from '@phosphor-icons/react'
+import { Fragment, type SubmitEvent, useId, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { Button } from '@/components/ui/Button'
 import { Modal } from '@/components/ui/Dialog'
@@ -8,21 +8,51 @@ import { Input } from '@/components/ui/Input'
 import { QuickPicks } from '@/components/ui/QuickPicks'
 import { paths } from '@/config/paths'
 import { useCreateDeposit } from '@/hooks/use-payments'
-import { validateDepositAmount } from '@/lib/deposit-rules'
+import { calcDepositBonus, validateDepositAmount } from '@/lib/deposit-rules'
 import { formatMoney, formatNumber } from '@/lib/format'
-import type { DepositMethod } from '@/types'
+import type { DepositMethod, DepositPromotion } from '@/types'
 
 const QUICK_AMOUNTS = [50_000, 100_000, 200_000, 500_000, 1_000_000, 2_000_000]
 const AMOUNT_MAX_DIGITS = 10
 
+/** Các mốc khuyến mãi đang chạy. Số tiền đạt mốc thì báo luôn tổng sẽ nhận. */
+function PromotionNote({ amount, promotions }: { amount: number; promotions: DepositPromotion[] }) {
+  const bonus = calcDepositBonus(amount, promotions)
+  // Số tiền không bị xuống dòng ngay trước chữ VNĐ.
+  const money = (value: number) => <span className="whitespace-nowrap">{formatMoney(value)}</span>
+  return (
+    <p className="mt-4 flex gap-2.5 rounded-lg bg-emerald-500/10 px-4 py-3 text-sm leading-relaxed text-emerald-800 dark:text-emerald-300">
+      <GiftIcon size={20} weight="duotone" aria-hidden className="mt-px shrink-0" />
+      <span aria-live="polite">
+        {bonus > 0 ? (
+          <>
+            Được tặng {money(bonus)}, tài khoản nhận {money(amount + bonus)}.
+          </>
+        ) : (
+          <>
+            Khuyến mãi:{' '}
+            {promotions.map(({ minAmount, percent }, index) => (
+              <Fragment key={minAmount}>
+                {index > 0 && ', '}từ {money(minAmount)} tặng {percent}%
+              </Fragment>
+            ))}
+            .
+          </>
+        )}
+      </span>
+    </p>
+  )
+}
+
 interface CreateInvoiceModalProps {
   method: DepositMethod
+  promotions: DepositPromotion[]
   isOpen: boolean
   onClose: () => void
 }
 
 /** Nhập số tiền rồi tạo hóa đơn, xong thì chuyển sang trang thanh toán. */
-export function CreateInvoiceModal({ method, isOpen, onClose }: CreateInvoiceModalProps) {
+export function CreateInvoiceModal({ method, promotions, isOpen, onClose }: CreateInvoiceModalProps) {
   const navigate = useNavigate()
   const createDeposit = useCreateDeposit()
   const formId = useId()
@@ -85,6 +115,7 @@ export function CreateInvoiceModal({ method, isOpen, onClose }: CreateInvoiceMod
           }}
           className="mt-4 grid-cols-3"
         />
+        {promotions.length > 0 && <PromotionNote amount={amount} promotions={promotions} />}
       </form>
     </Modal>
   )

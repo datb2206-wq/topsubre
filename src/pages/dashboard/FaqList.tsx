@@ -1,4 +1,5 @@
 import { CaretDownIcon, QuestionIcon } from '@phosphor-icons/react'
+import { RichText } from '@/components/shared/RichText'
 import { Card } from '@/components/ui/Card'
 import { useFaqs } from '@/hooks/use-content'
 
@@ -13,7 +14,9 @@ export function FaqList() {
             {faq.question}
             <CaretDownIcon size={12} weight="bold" aria-hidden className="shrink-0 text-ink-3 transition-transform group-open:rotate-180" />
           </summary>
-          <p className="px-2.5 pb-3 text-xs leading-relaxed text-ink-3">{faq.answer}</p>
+          <p className="px-2.5 pb-3 text-xs leading-relaxed whitespace-pre-line text-ink-3">
+            <RichText text={faq.answer} />
+          </p>
         </details>
       ))}
     </Card>

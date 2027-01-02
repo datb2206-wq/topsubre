@@ -4,14 +4,6 @@ import { formatNumber } from './format.ts'
 /** Các lựa chọn thời gian cho đơn mắt livestream, tính bằng phút. */
 export const LIVESTREAM_MINUTES = [30, 60, 90, 120, 180, 240]
 
-/** Mỗi dòng có nội dung là một bình luận. */
-export function parseComments(text: string): string[] {
-  return text
-    .split('\n')
-    .map((line) => line.trim())
-    .filter((line) => line !== '')
-}
-
 /** Trả về thông báo lỗi, hoặc null nếu hợp lệ. Chấp nhận cả link lẫn ID. */
 export function validateLink(link: string): string | null {
   const value = link.trim()

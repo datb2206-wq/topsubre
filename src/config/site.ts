@@ -1,13 +1,19 @@
-/** Thương hiệu và kênh liên hệ. Đổi tên web, link hỗ trợ tại đây (nhớ sửa cả thẻ title trong index.html). */
-export const site = {
+import type { SiteSettings } from '../types/site.ts'
+
+/**
+ * Thương hiệu, kênh liên hệ và tỉ giá ban đầu (nhớ sửa cả thẻ title trong index.html).
+ * Trong component thì lấy qua useSite(), vì quản trị viên sửa được các mục này ở trang Cài đặt.
+ */
+export const site: SiteSettings = {
   name: 'SubPanel',
   tagline: 'Dịch vụ tăng tương tác mạng xã hội',
-  /** Nhóm nhận thông báo, dùng ở nút trên trang chủ. */
   groupUrl: 'https://t.me/',
-  /** Kênh hỗ trợ khách hàng. */
   supportUrl: 'https://zalo.me/',
-  /** Địa chỉ để khách nối API, ví dụ https://api.tenmien.com. Để trống là dùng luôn địa chỉ của web. */
-  apiUrl: '',
-  /** Số VNĐ đổi 1 USD, chỉ dùng để hiển thị giá. Đơn hàng luôn tính bằng VNĐ. */
   usdRate: 26_000,
+  isRegistrationOpen: true,
+  isMaintenance: false,
+  maintenanceMessage: 'Hệ thống đang được nâng cấp, bạn quay lại sau ít phút nhé. Số dư và các đơn đang chạy không bị ảnh hưởng.',
 }
+
+/** Địa chỉ để khách nối API, ví dụ https://api.tenmien.com. Để trống là dùng luôn địa chỉ của web. */
+export const publicApiUrl = ''

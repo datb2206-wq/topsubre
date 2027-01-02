@@ -3,14 +3,19 @@ import background from '@/assets/auth-background.webp'
 import { FloatingButtons } from '@/components/layout/FloatingButtons'
 import { Logo } from '@/components/shared/Logo'
 import { PageLoader } from '@/components/ui/Spinner'
-import { paths } from '@/config/paths'
+import { adminPaths, paths } from '@/config/paths'
 import { useAuth } from '@/hooks/use-auth'
+import type { User } from '@/types'
 import { LightSpecks } from './LightSpecks'
 
-/** Trang mà người dùng định vào trước khi bị yêu cầu đăng nhập. */
-function getReturnPath(state: unknown): string {
-  if (typeof state === 'object' && state !== null && 'from' in state && typeof state.from === 'string') return state.from
-  return paths.home
+/**
+ * Trang mà người dùng định vào trước khi bị yêu cầu đăng nhập, không có thì vào trang đầu tiên của người đó.
+ * Khách đăng nhập ngay sau khi quản trị viên đăng xuất thì không đưa vào khu quản trị.
+ */
+function getReturnPath(state: unknown, { role }: User): string {
+  const from = typeof state === 'object' && state !== null && 'from' in state && typeof state.from === 'string' ? state.from : null
+  if (role === 'admin') return from ?? adminPaths.overview
+  return from === null || from.startsWith(adminPaths.overview) ? paths.home : from
 }
 
 /** Khung chung của các trang đăng nhập, đăng ký và quên mật khẩu. Đăng nhập xong thì tự quay về trang trước đó. */
@@ -18,7 +23,7 @@ export function AuthLayout() {
   const { user, isPending } = useAuth()
   const location = useLocation()
   if (isPending) return <PageLoader />
-  if (user) return <Navigate to={getReturnPath(location.state)} replace />
+  if (user) return <Navigate to={getReturnPath(location.state, user)} replace />
   return (
     <main className="relative isolate grid min-h-dvh place-items-center p-4">
       <img src={background} alt="" className="fixed inset-0 -z-10 size-full bg-sky-400 object-cover object-bottom dark:brightness-[0.4] dark:saturate-75" />

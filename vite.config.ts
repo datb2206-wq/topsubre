@@ -8,4 +8,14 @@ export default defineConfig({
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
+  build: {
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          // Thư viện nền ít khi đổi nên nằm riêng một file, web cập nhật thì khách không phải tải lại phần này.
+          groups: [{ name: 'vendor', test: /node_modules[\\/](react|react-dom|react-router|scheduler|@tanstack)[\\/]/ }],
+        },
+      },
+    },
+  },
 })

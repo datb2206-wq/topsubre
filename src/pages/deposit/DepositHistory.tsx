@@ -1,81 +1,38 @@
 import { ArrowSquareOutIcon } from '@phosphor-icons/react'
 import { Link } from 'react-router'
 import { CodeBadge } from '@/components/list/CodeBadge'
-import { DetailGrid } from '@/components/list/DetailGrid'
 import { ExcelButton, FilterBar, FilterSearch, FilterSelect, PeriodFilter, RefreshButton, SortFilter } from '@/components/list/FilterBar'
 import { RecordList } from '@/components/list/RecordList'
-import { MetaLine, type RowContent } from '@/components/list/RowLayout'
-import { StatusBadge } from '@/components/ui/Badge'
+import { depositRow } from '@/components/payment/deposit-row'
+import { depositSheet } from '@/components/payment/deposit-sheet'
+import { DepositDetail } from '@/components/payment/DepositDetail'
 import { buttonClass } from '@/components/ui/button-styles'
-import { depositStatusOptions } from '@/config/filters'
+import { depositStatusOptions, pickKey } from '@/config/filters'
 import { depositStatusLabels } from '@/config/labels'
 import { paths } from '@/config/paths'
 import { useExcelExport } from '@/hooks/use-excel-export'
 import { useListParams } from '@/hooks/use-list-params'
 import { useDeposits } from '@/hooks/use-payments'
 import { fetchAll } from '@/lib/fetch-all'
-import { formatDateTime, formatMoney, formatTime } from '@/lib/format'
 import { paymentService } from '@/services/payments'
-import type { Deposit, DepositQuery, DepositStatus } from '@/types'
-import { depositSheet, receivedAmount } from './deposit-sheet'
+import type { DepositQuery } from '@/types'
 
 const PAGE_SIZES = [10, 20, 50, 100]
 
-const isDepositStatus = (value: string): value is DepositStatus => Object.hasOwn(depositStatusLabels, value)
-
-function renderRow(deposit: Deposit): RowContent {
-  const status = depositStatusLabels[deposit.status]
-  return {
-    icon: status.icon,
-    tone: status.tone,
-    isLive: status.isLive,
-    title: deposit.method.name,
-    meta: (
-      <MetaLine>
-        <Link to={paths.invoice(deposit.code)} aria-label={`Mở hóa đơn ${deposit.code}`} className="transition-colors hover:text-primary-ink">
-          <CodeBadge>
-            {deposit.code}
-            <ArrowSquareOutIcon size={13} aria-hidden className="text-ink-3" />
-          </CodeBadge>
-        </Link>
-        <time dateTime={deposit.createdAt}>{formatTime(deposit.createdAt)}</time>
-      </MetaLine>
-    ),
-    side: (
-      <>
-        <span className="text-[15px] font-bold whitespace-nowrap text-ink">{formatMoney(deposit.amount)}</span>
-        <span className="@max-4xl/rows:ml-auto @4xl/rows:flex @4xl/rows:w-[170px] @4xl/rows:justify-end">
-          <StatusBadge status={status} />
-        </span>
-      </>
-    ),
-  }
-}
-
-function DepositDetail({ deposit }: { deposit: Deposit }) {
+function InvoiceCode({ code }: { code: string }) {
   return (
-    <>
-      <DetailGrid
-        items={[
-          { label: 'Số tiền', value: formatMoney(deposit.amount) },
-          { label: 'Khuyến mãi', value: deposit.bonus > 0 ? `+${formatMoney(deposit.bonus)}` : 'Không có' },
-          { label: 'Thực nhận', value: deposit.status === 'success' ? formatMoney(receivedAmount(deposit)) : 'Chưa cộng tiền' },
-          { label: 'Tạo lúc', value: formatDateTime(deposit.createdAt) },
-          deposit.paidAt !== null && { label: 'Thanh toán lúc', value: formatDateTime(deposit.paidAt) },
-          deposit.status === 'pending' && { label: 'Hết hạn lúc', value: formatDateTime(deposit.expiresAt) },
-        ]}
-      />
-      <Link to={paths.invoice(deposit.code)} className={buttonClass({ variant: 'outline', size: 'sm', className: 'mt-4' })}>
-        {deposit.status === 'pending' ? 'Thanh toán tiếp' : 'Xem hóa đơn'}
-      </Link>
-    </>
+    <Link to={paths.invoice(code)} aria-label={`Mở hóa đơn ${code}`} className="transition-colors hover:text-primary-ink">
+      <CodeBadge>
+        {code}
+        <ArrowSquareOutIcon size={13} aria-hidden className="text-ink-3" />
+      </CodeBadge>
+    </Link>
   )
 }
 
 export function DepositHistory() {
   const list = useListParams(PAGE_SIZES)
-  const status = list.get('trang-thai')
-  const depositQuery: DepositQuery = { ...list.query, status: isDepositStatus(status) ? status : undefined }
+  const depositQuery: DepositQuery = { ...list.query, status: pickKey(depositStatusLabels, list.get('trang-thai')) }
   const query = useDeposits(depositQuery)
   const excel = useExcelExport({ fileName: 'nap-tien', sheetName: 'Nạp tiền', columns: depositSheet })
 
@@ -104,8 +61,17 @@ export function DepositHistory() {
         unit="giao dịch"
         emptyTitle="Chưa có giao dịch nạp tiền"
         search={{ filter: 'ma', placeholder: 'Tìm mã đơn...' }}
-        renderRow={renderRow}
-        renderDetail={(deposit) => <DepositDetail deposit={deposit} />}
+        renderRow={(deposit) => depositRow(deposit, { code: <InvoiceCode code={deposit.code} /> })}
+        renderDetail={(deposit) => (
+          <DepositDetail
+            deposit={deposit}
+            actions={
+              <Link to={paths.invoice(deposit.code)} className={buttonClass({ variant: 'outline', size: 'sm' })}>
+                {deposit.status === 'pending' ? 'Thanh toán tiếp' : 'Xem hóa đơn'}
+              </Link>
+            }
+          />
+        )}
         getLabel={(deposit) => `hóa đơn ${deposit.code}`}
       />
     </div>

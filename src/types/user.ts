@@ -14,6 +14,8 @@ export interface User {
   totalDeposit: number
   totalSpent: number
   hasTwoFactor: boolean
+  /** Phần trăm giảm giá riêng của tài khoản này. Giá trong các API dịch vụ đã trừ sẵn. */
+  discountPercent: number
   createdAt: string
   lastLoginAt: string
 }

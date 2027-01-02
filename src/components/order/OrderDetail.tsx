@@ -1,6 +1,7 @@
 import { ShoppingCartSimpleIcon } from '@phosphor-icons/react'
+import type { ReactNode } from 'react'
 import { Link } from 'react-router'
-import { DetailGrid } from '@/components/list/DetailGrid'
+import { DetailGrid, type DetailGridItem } from '@/components/list/DetailGrid'
 import { Money, UnitPrice } from '@/components/shared/Money'
 import { buttonClass } from '@/components/ui/button-styles'
 import { CopyButton } from '@/components/ui/CopyButton'
@@ -9,8 +10,28 @@ import { paths } from '@/config/paths'
 import { formatDateTime, formatNumber } from '@/lib/format'
 import type { Order } from '@/types'
 
+function BuyAgainLink({ order }: { order: Order }) {
+  return (
+    <Link
+      to={`${paths.order(order.platform.slug, order.category.slug)}?server=${order.server.id}`}
+      className={buttonClass({ variant: 'outline', size: 'sm' })}
+    >
+      <ShoppingCartSimpleIcon size={16} aria-hidden />
+      Mua lại dịch vụ này
+    </Link>
+  )
+}
+
+interface OrderDetailProps {
+  order: Order
+  /** Các mục đứng đầu, chỉ có trong khu quản trị. */
+  extraItems?: DetailGridItem[]
+  /** Thay cho nút mua lại. */
+  actions?: ReactNode
+}
+
 /** Phần mở ra khi bấm vào một đơn. */
-export function OrderDetail({ order }: { order: Order }) {
+export function OrderDetail({ order, extraItems = [], actions = <BuyAgainLink order={order} /> }: OrderDetailProps) {
   return (
     <>
       {order.errorMessage && (
@@ -18,6 +39,7 @@ export function OrderDetail({ order }: { order: Order }) {
       )}
       <DetailGrid
         items={[
+          ...extraItems,
           { label: 'Dịch vụ', value: `${order.platform.name} - ${order.category.name}` },
           { label: 'Server', value: `${order.server.id} - ${order.server.name}` },
           {
@@ -51,13 +73,7 @@ export function OrderDetail({ order }: { order: Order }) {
           </ol>
         </div>
       )}
-      <Link
-        to={`${paths.order(order.platform.slug, order.category.slug)}?server=${order.server.id}`}
-        className={buttonClass({ variant: 'outline', size: 'sm', className: 'mt-4' })}
-      >
-        <ShoppingCartSimpleIcon size={16} aria-hidden />
-        Mua lại dịch vụ này
-      </Link>
+      <div className="mt-4 flex flex-wrap gap-2.5">{actions}</div>
     </>
   )
 }

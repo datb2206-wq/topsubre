@@ -1,9 +1,7 @@
-import type { BankAccount, BinanceAccount, DepositMethod, DepositStatus } from '@/types'
-
-type ReceivingAccount = ({ type: 'bank' } & BankAccount) | ({ type: 'binance' } & BinanceAccount)
+import type { AdminDepositMethod, DepositPromotion, DepositStatus } from '@/types'
 
 /** Các cách nạp kèm nơi nhận tiền. Số tài khoản đều là giả, không chuyển tiền thật vào đây. */
-export const depositMethods: Array<DepositMethod & { account: ReceivingAccount }> = [
+export const depositMethods: AdminDepositMethod[] = [
   {
     id: 1,
     type: 'bank',
@@ -11,6 +9,7 @@ export const depositMethods: Array<DepositMethod & { account: ReceivingAccount }
     features: ['Nạp tự động', 'Hỗ trợ 24/7'],
     minAmount: 10_000,
     maxAmount: 100_000_000,
+    isActive: true,
     account: { type: 'bank', bankBin: '970422', bankName: 'MB Bank', accountNumber: '0000000001', accountName: 'NGUYEN VAN A' },
   },
   {
@@ -20,6 +19,7 @@ export const depositMethods: Array<DepositMethod & { account: ReceivingAccount }
     features: ['Nạp tự động', 'Hỗ trợ 24/7'],
     minAmount: 10_000,
     maxAmount: 100_000_000,
+    isActive: true,
     account: { type: 'bank', bankBin: '970418', bankName: 'BIDV', accountNumber: '0000000002', accountName: 'NGUYEN VAN A' },
   },
   {
@@ -29,6 +29,7 @@ export const depositMethods: Array<DepositMethod & { account: ReceivingAccount }
     features: ['Nạp tự động', 'Hỗ trợ 24/7'],
     minAmount: 100_000,
     maxAmount: 100_000_000,
+    isActive: true,
     account: { type: 'binance', binanceId: '000000001', accountName: 'SubPanel Demo' },
   },
 ]
@@ -39,8 +40,7 @@ export const depositNotes: string[] = [
   'Hóa đơn từ 1.000.000 VNĐ được tặng thêm 5%. Cần nạp nhiều hơn, nhắn Zalo hỗ trợ để có khuyến mãi riêng',
 ]
 
-/** Khuyến mãi khi nạp, tính bằng VNĐ. */
-export const depositBonus = (amount: number) => (amount >= 1_000_000 ? Math.floor(amount * 0.05) : 0)
+export const depositPromotions: DepositPromotion[] = [{ minAmount: 1_000_000, percent: 5 }]
 
 /** Hóa đơn hết hạn sau từng này phút. */
 export const INVOICE_MINUTES = 30

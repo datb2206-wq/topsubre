@@ -1,5 +1,5 @@
-import type { ListQuery } from './api'
-import type { CategorySummary, PlatformSummary } from './service'
+import type { ListQuery } from './api.ts'
+import type { CategorySummary, PlatformSummary } from './service.ts'
 
 export type OrderStatus = 'running' | 'completed' | 'cancelled' | 'error'
 

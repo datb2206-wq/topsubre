@@ -2,6 +2,7 @@ import { CalendarBlankIcon } from '@phosphor-icons/react'
 import { Link, useParams } from 'react-router'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { ContentSections } from '@/components/shared/ContentSections'
+import { PostCover } from '@/components/shared/PostCover'
 import { plainCardClass } from '@/components/ui/card-styles'
 import { PageLoader } from '@/components/ui/Spinner'
 import { ErrorState } from '@/components/ui/States'
@@ -11,7 +12,6 @@ import { cn } from '@/lib/cn'
 import { formatDate } from '@/lib/format'
 import { ApiError } from '@/lib/http'
 import { NotFoundPage } from '../NotFoundPage'
-import { PostCover } from './PostCover'
 
 const MAX_OTHER_POSTS = 5
 

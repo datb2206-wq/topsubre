@@ -1,13 +1,15 @@
 /**
  * API giả lập. Mỗi dòng trong `routes` là một endpoint mà backend thật cần có,
- * với cùng đường dẫn, tham số và dữ liệu trả về. File này không nằm trong bản build
- * khi VITE_USE_MOCK=false.
+ * với cùng đường dẫn, tham số và dữ liệu trả về. Các endpoint /admin nằm trong thư mục admin.
+ * File này không nằm trong bản build khi VITE_USE_MOCK=false.
  */
-import { site } from '@/config/site'
 import { validateDepositAmount } from '@/lib/deposit-rules'
-import { parseComments, validateLink, validateQuantity } from '@/lib/order-rules'
-import { calcOrderTotal } from '@/lib/pricing'
+import { formatDateTime } from '@/lib/format'
+import { validateLink, validateQuantity } from '@/lib/order-rules'
+import { calcOrderTotal, discountedRate } from '@/lib/pricing'
+import { splitLines } from '@/lib/text'
 import type {
+  AdminServer,
   ApiEnvelope,
   ApiKey,
   CatalogPlatform,
@@ -28,6 +30,7 @@ import type {
   PriceListGroup,
   RegisterInput,
   RenewApiKeyInput,
+  ServiceServer,
   TelegramConnect,
   TelegramStatus,
   Transaction,
@@ -36,110 +39,43 @@ import type {
   UpdateProfileInput,
   User,
 } from '@/types'
+import { adminRoutes } from './admin'
 import { codeFromId } from './code'
-import { banners, faqs, terms } from './data/content'
-import { depositMethods, depositNotes } from './data/payments'
+import { fieldError, type Handler, includesAny, listItems, MockError, type MockRequest, type Route, splitTerms } from './core'
 import {
   type Account,
   accounts,
-  advanceOrders,
+  addLog,
   announcements,
+  banners,
+  blockedIps,
   categories,
+  config,
   createAccount,
   createApiKey,
-  demoAccount,
+  depositMethods,
+  faqs,
+  findAccountByName,
   findServer,
   insertDeposit,
   insertOrder,
+  loginFailures,
+  type OrderRecord,
   platforms,
   posts,
+  schedulePayment,
   servers,
-  settleDeposits,
   summarizeCategory,
   summarizePlatform,
 } from './db'
+import { currentAccount, endSession, lockMessage, requireAccount, startSession, VISITOR_IP } from './session'
 
-interface MockRequest {
-  params: Record<string, string>
-  query: URLSearchParams
-  body: unknown
-}
-
-class MockError extends Error {
-  readonly status: number
-  readonly fieldErrors: Record<string, string>
-
-  constructor(status: number, message: string, fieldErrors: Record<string, string> = {}) {
-    super(message)
-    this.status = status
-    this.fieldErrors = fieldErrors
-  }
-}
-
-// --- Phiên đăng nhập. Mặc định đã đăng nhập sẵn để xem demo ngay. ---
-
-const SESSION_KEY = 'mock-user-id'
-const LOGGED_OUT = 'none'
-
-function startSession(account: Account): User {
-  sessionStorage.setItem(SESSION_KEY, String(account.user.id))
-  return account.user
-}
-
-function endSession(): null {
-  sessionStorage.setItem(SESSION_KEY, LOGGED_OUT)
-  return null
-}
-
-function requireAccount(): Account {
-  const userId = sessionStorage.getItem(SESSION_KEY)
-  if (userId === LOGGED_OUT) throw new MockError(401, 'Vui lòng đăng nhập để tiếp tục')
-  // Tài khoản mới đăng ký mất khi tải lại trang, lúc đó quay về tài khoản mẫu.
-  const account = accounts.find((item) => String(item.user.id) === userId) ?? demoAccount
-  settleDeposits(account)
-  advanceOrders(account)
-  return account
-}
-
-// --- Lọc và phân trang ---
-
-interface ListRules<T> {
-  codeOf: (item: T) => string
-  /** Các đoạn chữ mà ô tìm kiếm sẽ dò. */
-  textOf: (item: T) => string[]
-}
-
-/** Tách "a, b c" thành ["a", "b", "c"], bỏ phần trống. */
-const splitTerms = (text: string | null) => (text ?? '').toLowerCase().split(/[\s,;]+/).filter(Boolean)
-
-const includesAny = (text: string, terms: string[]) => terms.length === 0 || terms.some((term) => text.toLowerCase().includes(term))
-
-/** Áp dụng các tham số chung trong ListQuery. `items` phải xếp từ mới đến cũ. */
-function listItems<T extends { createdAt: string }>(items: T[], query: URLSearchParams, { codeOf, textOf }: ListRules<T>): Paginated<T> {
-  const search = (query.get('search') ?? '').trim().toLowerCase()
-  const codes = splitTerms(query.get('codes'))
-  const from = query.get('from') ?? ''
-  const to = query.get('to')
-  const matched = items.filter(
-    (item) =>
-      item.createdAt >= from &&
-      (to === null || item.createdAt < to) &&
-      includesAny(codeOf(item), codes) &&
-      (search === '' || textOf(item).some((text) => text.toLowerCase().includes(search))),
-  )
-  if (query.get('sort') === 'oldest') matched.reverse()
-
-  const pageSize = Math.min(Math.max(Number(query.get('pageSize')) || 10, 1), 100)
-  const page = Math.max(Number(query.get('page')) || 1, 1)
-  return { items: matched.slice((page - 1) * pageSize, page * pageSize), page, pageSize, total: matched.length }
-}
-
-// --- Xử lý từng endpoint ---
+// --- Đăng nhập và tài khoản ---
 
 /** Bản dùng thử nhận mọi mã 6 số, trừ 000000 để thử được trường hợp nhập sai. */
 function requireAuthenticatorCode(code = '') {
   const message = code === '' ? 'Nhập mã 6 số trong ứng dụng xác thực' : 'Mã xác thực không đúng'
-  if (!/^\d{6}$/.test(code) || code === '000000') throw new MockError(422, message, { code: message })
+  if (!/^\d{6}$/.test(code) || code === '000000') throw fieldError('code', message)
 }
 
 /** Bước xác thực thêm của tài khoản đã bật bảo mật 2 lớp. */
@@ -147,38 +83,72 @@ function requireSecondFactor({ user }: Account, code?: string) {
   if (user.hasTwoFactor) requireAuthenticatorCode(code)
 }
 
+function requireAllowedIp() {
+  const block = blockedIps.find(({ ip, until }) => ip === VISITOR_IP && (until === null || Date.parse(until) > Date.now()))
+  if (!block) return
+  const opening = block.until ? `Vui lòng thử lại sau ${formatDateTime(block.until)}.` : 'Vui lòng liên hệ hỗ trợ.'
+  throw new MockError(422, `Địa chỉ mạng của bạn đang bị chặn đăng nhập. ${opening}`)
+}
+
+/** Nhập sai quá nhiều lần liên tiếp thì chặn địa chỉ IP một lúc. */
+function recordLoginFailure(name: string) {
+  const { maxLoginAttempts, blockMinutes } = config.security
+  const now = new Date()
+  let failure = loginFailures.find(({ ip }) => ip === VISITOR_IP)
+  if (!failure) {
+    failure = { ip: VISITOR_IP, usernames: [], count: 0, lastAt: '' }
+    loginFailures.unshift(failure)
+  }
+  failure.count += 1
+  failure.lastAt = now.toISOString()
+  if (!failure.usernames.includes(name)) failure.usernames.push(name)
+  if (failure.count % maxLoginAttempts !== 0) return
+  blockedIps.unshift({
+    id: Math.max(0, ...blockedIps.map(({ id }) => id)) + 1,
+    ip: VISITOR_IP,
+    reason: `Nhập sai mật khẩu ${failure.count} lần`,
+    until: new Date(now.getTime() + blockMinutes * 60_000).toISOString(),
+    createdAt: now.toISOString(),
+  })
+}
+
 function login({ body }: MockRequest): User {
   const { identifier, password, code } = body as LoginInput
-  const name = identifier.trim().toLowerCase()
-  const account = accounts.find(({ user }) => name === user.username || name === user.email)
-  if (!account || account.password !== password) throw new MockError(422, 'Tài khoản hoặc mật khẩu không đúng')
+  requireAllowedIp()
+  const account = findAccountByName(identifier)
+  if (!account || account.password !== password) {
+    recordLoginFailure(identifier.trim())
+    throw new MockError(422, 'Tài khoản hoặc mật khẩu không đúng')
+  }
+  const message = lockMessage(account)
+  if (message) throw new MockError(422, message)
   requireSecondFactor(account, code)
+  const failureIndex = loginFailures.findIndex(({ ip }) => ip === VISITOR_IP)
+  if (failureIndex >= 0) loginFailures.splice(failureIndex, 1)
   return startSession(account)
 }
 
 function register({ body }: MockRequest): User {
   const input = body as RegisterInput
+  if (!config.site.isRegistrationOpen) throw new MockError(422, 'Hệ thống đang tạm ngừng nhận đăng ký mới')
   const username = input.username.trim().toLowerCase()
   const email = input.email.trim().toLowerCase()
-  if (accounts.some(({ user }) => user.username === username)) {
-    throw new MockError(422, 'Tên tài khoản đã được sử dụng', { username: 'Tên tài khoản đã được sử dụng' })
-  }
-  if (accounts.some(({ user }) => user.email === email)) {
-    throw new MockError(422, 'Email đã được sử dụng', { email: 'Email đã được sử dụng' })
-  }
-  return startSession(createAccount({ username, email, password: input.password }))
+  if (accounts.some(({ user }) => user.username === username)) throw fieldError('username', 'Tên tài khoản đã được sử dụng')
+  if (accounts.some(({ user }) => user.email === email)) throw fieldError('email', 'Email đã được sử dụng')
+  const account = createAccount({ username, email, password: input.password })
+  addLog(account, 'account', 'Đăng ký tài khoản')
+  return startSession(account)
 }
 
 function changePassword({ body }: MockRequest): null {
   const account = requireAccount()
   const { currentPassword, newPassword, code } = body as ChangePasswordInput
-  if (currentPassword !== account.password) {
-    throw new MockError(422, 'Mật khẩu hiện tại không đúng', { currentPassword: 'Mật khẩu hiện tại không đúng' })
-  }
+  if (currentPassword !== account.password) throw fieldError('currentPassword', 'Mật khẩu hiện tại không đúng')
   requireSecondFactor(account, code)
   account.password = newPassword
   // Mật khẩu có thể đã lộ nên khóa cũ cũng không dùng được nữa.
   account.apiKey = createApiKey()
+  addLog(account, 'account', 'Đổi mật khẩu')
   return null
 }
 
@@ -194,6 +164,7 @@ function renewApiKey({ body }: MockRequest): ApiKey {
   const account = requireAccount()
   requireSecondFactor(account, (body as RenewApiKeyInput).code)
   account.apiKey = createApiKey()
+  addLog(account, 'account', 'Tạo API key mới')
   return { apiKey: account.apiKey }
 }
 
@@ -224,8 +195,9 @@ function setupTwoFactor(): TwoFactorSetup {
   const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'
   const secret = Array.from(crypto.getRandomValues(new Uint8Array(32)), (byte) => alphabet[byte % 32]).join('')
   account.twoFactorSecret = secret
-  const label = encodeURIComponent(`${site.name}:${account.user.username}`)
-  return { secret, otpauthUrl: `otpauth://totp/${label}?secret=${secret}&issuer=${encodeURIComponent(site.name)}` }
+  const { name } = config.site
+  const label = encodeURIComponent(`${name}:${account.user.username}`)
+  return { secret, otpauthUrl: `otpauth://totp/${label}?secret=${secret}&issuer=${encodeURIComponent(name)}` }
 }
 
 function setTwoFactor(isEnabled: boolean): Handler {
@@ -235,9 +207,12 @@ function setTwoFactor(isEnabled: boolean): Handler {
     requireAuthenticatorCode((body as TwoFactorCodeInput).code)
     account.user.hasTwoFactor = isEnabled
     if (!isEnabled) account.twoFactorSecret = null
+    addLog(account, 'account', isEnabled ? 'Bật bảo mật 2 lớp' : 'Tắt bảo mật 2 lớp')
     return account.user
   }
 }
+
+// --- Nội dung ---
 
 function dashboard(): DashboardSummary {
   const { user, orders } = requireAccount()
@@ -267,41 +242,55 @@ function findPost({ params }: MockRequest): Post {
   return post
 }
 
+// --- Dịch vụ ---
+
+/** Bỏ giá vốn và nguồn, trừ chiết khấu riêng của người đang xem. */
+function toCustomerServer({ cost: _cost, supplierId: _supplierId, supplierServiceId: _serviceId, ...server }: AdminServer): ServiceServer {
+  return { ...server, rate: discountedRate(server.rate, currentAccount()?.user.discountPercent ?? 0) }
+}
+
+const bySortOrder = (a: { sortOrder: number }, b: { sortOrder: number }) => a.sortOrder - b.sortOrder
+const activePlatforms = () => platforms.filter((platform) => platform.isActive).toSorted(bySortOrder)
+const activeCategories = (platformId: number) =>
+  categories.filter((category) => category.platformId === platformId && category.isActive).toSorted(bySortOrder)
+const serversOf = (categoryId: number) =>
+  servers
+    .filter((server) => server.categoryId === categoryId)
+    .toSorted(bySortOrder)
+    .map(toCustomerServer)
+
 function catalog(): CatalogPlatform[] {
-  return platforms
-    .filter((platform) => platform.isActive)
-    .map((platform) => ({
-      ...summarizePlatform(platform),
-      categories: categories
-        .filter((category) => category.platformId === platform.id && category.isActive)
-        .map(summarizeCategory),
-    }))
+  return activePlatforms().map((platform) => ({
+    ...summarizePlatform(platform),
+    categories: activeCategories(platform.id).map(summarizeCategory),
+  }))
 }
 
 function priceList(): PriceListGroup[] {
-  return platforms.flatMap((platform) =>
-    categories
-      .filter((category) => category.platformId === platform.id && category.isActive)
-      .map((category) => ({
-        platform: summarizePlatform(platform),
-        category: { ...summarizeCategory(category), formType: category.formType },
-        servers: servers.filter((server) => server.categoryId === category.id),
-      })),
+  return activePlatforms().flatMap((platform) =>
+    activeCategories(platform.id).map((category) => ({
+      platform: summarizePlatform(platform),
+      category: { ...summarizeCategory(category), formType: category.formType },
+      servers: serversOf(category.id),
+    })),
   )
 }
 
 function categoryDetail({ params }: MockRequest): CategoryDetail {
-  const platform = platforms.find((item) => item.slug === params.platform && item.isActive)
-  const category = categories.find(
-    (item) => item.platformId === platform?.id && item.slug === params.category && item.isActive,
-  )
+  const platform = activePlatforms().find((item) => item.slug === params.platform)
+  const category = platform && activeCategories(platform.id).find((item) => item.slug === params.category)
   if (!platform || !category) throw new MockError(404, 'Không tìm thấy dịch vụ')
   return {
     platform: summarizePlatform(platform),
-    category,
-    servers: servers.filter((server) => server.categoryId === category.id),
+    category: { ...category, notes: [...config.commonNotes, ...category.notes] },
+    servers: serversOf(category.id),
   }
 }
+
+// --- Đơn hàng ---
+
+/** Bỏ những thông tin chỉ quản trị viên được thấy. */
+const toCustomerOrder = ({ costRate: _costRate, supplierId: _supplierId, supplierOrderId: _orderId, ...order }: OrderRecord): Order => order
 
 function listOrders({ query }: MockRequest): Paginated<Order> {
   const status = query.get('status')
@@ -313,32 +302,37 @@ function listOrders({ query }: MockRequest): Paginated<Order> {
       (categoryId === null || order.category.id === categoryId) &&
       includesAny(String(order.id), ids),
   )
-  return listItems(orders, query, { codeOf: (order) => order.code, textOf: (order) => [order.code, String(order.id), order.link] })
+  const page = listItems(orders, query, {
+    codeOf: (order) => order.code,
+    textOf: (order) => [order.code, String(order.id), order.link],
+  })
+  return { ...page, items: page.items.map(toCustomerOrder) }
 }
 
 function createOrder({ body }: MockRequest): Order {
   const account = requireAccount()
   const input = body as CreateOrderInput
   const found = findServer(input.serverId)
-  if (!found) throw new MockError(404, 'Không tìm thấy server')
+  if (!found || !found.category.isActive || !found.platform.isActive) throw new MockError(404, 'Không tìm thấy server')
   const { server, category, platform } = found
   if (server.status !== 'active') throw new MockError(422, 'Server đang bảo trì, vui lòng chọn server khác')
 
   const linkError = validateLink(input.link)
-  if (linkError) throw new MockError(422, linkError, { link: linkError })
+  if (linkError) throw fieldError('link', linkError)
 
-  const comments = category.formType === 'comment' ? parseComments((input.comments ?? []).join('\n')) : []
+  const comments = category.formType === 'comment' ? splitLines((input.comments ?? []).join('\n')) : []
   const quantity = category.formType === 'comment' ? comments.length : input.quantity
   const quantityError = validateQuantity(quantity, server)
-  if (quantityError) throw new MockError(422, quantityError, { quantity: quantityError })
+  if (quantityError) throw fieldError('quantity', quantityError)
 
   const minutes = category.formType === 'livestream' ? (input.minutes ?? null) : null
   if (category.formType === 'livestream' && !minutes) throw new MockError(422, 'Vui lòng chọn số phút')
 
-  const total = calcOrderTotal({ rate: server.rate, quantity, minutes })
+  const rate = discountedRate(server.rate, account.user.discountPercent)
+  const total = calcOrderTotal({ rate, quantity, minutes })
   if (total > account.user.balance) throw new MockError(422, 'Số dư không đủ, vui lòng nạp thêm tiền')
 
-  return insertOrder(account, {
+  const order = insertOrder(account, {
     platform: summarizePlatform(platform),
     category: summarizeCategory(category),
     server: { id: server.id, name: server.name },
@@ -346,7 +340,7 @@ function createOrder({ body }: MockRequest): Order {
     quantity,
     startCount: 0,
     delivered: 0,
-    rate: server.rate,
+    rate,
     total,
     refunded: 0,
     status: 'running',
@@ -355,8 +349,13 @@ function createOrder({ body }: MockRequest): Order {
     comments,
     minutes,
     errorMessage: null,
+    costRate: server.cost,
+    supplierId: server.supplierId,
   })
+  return toCustomerOrder(order)
 }
+
+// --- Nạp tiền ---
 
 function listDeposits({ query }: MockRequest): Paginated<Deposit> {
   const status = query.get('status')
@@ -371,9 +370,15 @@ function listTransactions({ query }: MockRequest): Paginated<Transaction> {
   })
 }
 
+const activeMethods = () => depositMethods.filter((method) => method.isActive)
+
 function depositInfo(): DepositInfo {
   requireAccount()
-  return { methods: depositMethods.map(({ account: _account, ...method }) => method), notes: depositNotes }
+  return {
+    methods: activeMethods().map(({ account: _account, isActive: _isActive, ...method }) => method),
+    promotions: config.promotions,
+    notes: config.depositNotes,
+  }
 }
 
 /** Ghép hóa đơn với nơi nhận tiền của cách nạp đã chọn. */
@@ -381,18 +386,20 @@ function toInvoice(deposit: Deposit): DepositInvoice {
   const account = depositMethods.find((method) => method.id === deposit.method.id)?.account
   if (!account) throw new MockError(404, 'Cách nạp tiền này không còn dùng')
   // Làm tròn lên hai số lẻ để khách không gửi thiếu.
-  const amountUsdt = Math.ceil((deposit.amount / site.usdRate) * 100) / 100
+  const amountUsdt = Math.ceil((deposit.amount / config.site.usdRate) * 100) / 100
   return { ...deposit, payment: account.type === 'binance' ? { ...account, amountUsdt } : account }
 }
 
 function createDeposit({ body }: MockRequest): DepositInvoice {
   const account = requireAccount()
   const input = body as CreateDepositInput
-  const method = depositMethods.find((item) => item.id === input.methodId)
+  const method = activeMethods().find((item) => item.id === input.methodId)
   if (!method) throw new MockError(404, 'Không tìm thấy cách nạp tiền')
   const amountError = validateDepositAmount(input.amount, method)
-  if (amountError) throw new MockError(422, amountError, { amount: amountError })
-  return toInvoice(insertDeposit(account, input))
+  if (amountError) throw fieldError('amount', amountError)
+  const deposit = insertDeposit(account, input)
+  schedulePayment(deposit)
+  return toInvoice(deposit)
 }
 
 function findInvoice({ params }: MockRequest): DepositInvoice {
@@ -401,9 +408,8 @@ function findInvoice({ params }: MockRequest): DepositInvoice {
   return toInvoice(deposit)
 }
 
-type Handler = (request: MockRequest) => unknown
-
-const routes: Array<[method: string, pattern: string, handler: Handler]> = [
+const routes: Route[] = [
+  ['GET', '/settings', () => config.site],
   ['GET', '/auth/me', () => requireAccount().user],
   ['POST', '/auth/login', login],
   ['POST', '/auth/register', register],
@@ -426,7 +432,7 @@ const routes: Array<[method: string, pattern: string, handler: Handler]> = [
   ['GET', '/faqs', () => faqs],
   ['GET', '/posts', listPosts],
   ['GET', '/posts/:slug', findPost],
-  ['GET', '/terms', () => terms],
+  ['GET', '/terms', () => config.terms],
   ['GET', '/catalog', catalog],
   ['GET', '/services', priceList],
   ['GET', '/services/:platform/:category', categoryDetail],
@@ -437,6 +443,7 @@ const routes: Array<[method: string, pattern: string, handler: Handler]> = [
   ['GET', '/deposits/info', depositInfo],
   ['GET', '/deposits/:code', findInvoice],
   ['GET', '/transactions', listTransactions],
+  ...adminRoutes,
 ]
 
 function matchPath(pattern: string, path: string): Record<string, string> | null {

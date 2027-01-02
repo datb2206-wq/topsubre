@@ -1,4 +1,4 @@
-import type { ListQuery } from './api'
+import type { ListQuery } from './api.ts'
 
 /** `bank` là chuyển khoản ngân hàng bằng VNĐ, `binance` là gửi USDT qua Binance Pay. */
 export type DepositMethodType = 'bank' | 'binance'
@@ -15,8 +15,15 @@ export interface DepositMethod {
   maxAmount: number
 }
 
+/** Hóa đơn từ `minAmount` trở lên được tặng thêm `percent`. Đạt nhiều mốc thì chỉ tính mốc cao nhất. */
+export interface DepositPromotion {
+  minAmount: number
+  percent: number
+}
+
 export interface DepositInfo {
   methods: DepositMethod[]
+  promotions: DepositPromotion[]
   /** Lưu ý ở đầu trang nạp tiền, cũng hiện trong popup khi mở trang. */
   notes: string[]
 }
@@ -52,6 +59,9 @@ export interface BinanceAccount {
   accountName: string
 }
 
+/** Nơi nhận tiền của một cách nạp. */
+export type ReceivingAccount = ({ type: 'bank' } & BankAccount) | ({ type: 'binance' } & BinanceAccount)
+
 /** Hóa đơn kèm nơi nhận tiền, dùng cho trang thanh toán. */
 export interface DepositInvoice extends Deposit {
   payment: ({ type: 'bank' } & BankAccount) | ({ type: 'binance'; amountUsdt: number } & BinanceAccount)
@@ -66,7 +76,8 @@ export interface DepositQuery extends ListQuery {
   status?: DepositStatus
 }
 
-export type TransactionType = 'deposit' | 'order' | 'refund'
+/** `adjust` là cộng hoặc trừ tiền bằng tay từ trang quản trị. */
+export type TransactionType = 'deposit' | 'order' | 'refund' | 'adjust'
 
 /** Một dòng biến động số dư. */
 export interface Transaction {
@@ -77,7 +88,7 @@ export interface Transaction {
   amount: number
   balanceAfter: number
   description: string
-  /** Mã đơn hàng, hoặc mã hóa đơn nếu là nạp tiền. */
+  /** Mã đơn hàng, mã hóa đơn nếu là nạp tiền, hoặc mã phiếu nếu cộng trừ bằng tay. */
   refCode: string
   createdAt: string
 }

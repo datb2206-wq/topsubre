@@ -1,19 +1,19 @@
 import { ArrowRightIcon, ArticleIcon, CalendarBlankIcon } from '@phosphor-icons/react'
 import { Link } from 'react-router'
 import { PageHeader } from '@/components/layout/PageHeader'
+import { PostCover } from '@/components/shared/PostCover'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { EmptyState, ErrorState } from '@/components/ui/States'
 import { paths } from '@/config/paths'
 import { usePosts } from '@/hooks/use-content'
 import { formatDate } from '@/lib/format'
 import type { PostSummary } from '@/types'
-import { PostCover } from './PostCover'
 
 function PostCard({ post }: { post: PostSummary }) {
   return (
     <Link
       to={paths.post(post.slug)}
-      className="group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-[var(--card-shadow)] transition duration-300 hover:-translate-y-1 hover:shadow-[var(--card-shadow-hover)]"
+      className="flex h-full lift flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-[var(--card-shadow)] group-hover:shadow-[var(--card-shadow-hover)]"
     >
       <div className="overflow-hidden">
         <PostCover imageUrl={post.imageUrl} className="transition-transform duration-500 group-hover:scale-[1.04]" />
@@ -44,7 +44,7 @@ export function PostsPage() {
       <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
         {posts
           ? posts.map((post) => (
-              <li key={post.id}>
+              <li key={post.id} className="group">
                 <PostCard post={post} />
               </li>
             ))

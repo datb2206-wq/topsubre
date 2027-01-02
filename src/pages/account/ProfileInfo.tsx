@@ -88,6 +88,7 @@ export function ProfileInfo({ user }: { user: User }) {
           { label: 'Email', value: user.email },
           { label: 'Số điện thoại', value: user.phone || 'Chưa cập nhật' },
           { label: 'Cấp bậc', value: roleLabels[user.role] },
+          user.discountPercent > 0 && { label: 'Chiết khấu', value: `Giảm ${user.discountPercent}% mọi dịch vụ` },
           { label: 'Ngày tham gia', value: formatDate(user.createdAt) },
           { label: 'Đăng nhập gần nhất', value: formatDateTime(user.lastLoginAt) },
         ]}

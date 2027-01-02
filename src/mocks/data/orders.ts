@@ -17,6 +17,8 @@ export interface OrderSeed {
   comments?: string[]
   note?: string
   errorMessage?: string
+  /** Đơn hủy và đơn lỗi mặc định đã được hoàn phần chưa chạy. */
+  isRefunded?: boolean
 }
 
 const FB = 'https://www.facebook.com'

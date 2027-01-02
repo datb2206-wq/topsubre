@@ -4,8 +4,9 @@ import { validatePhone } from './account-rules.ts'
 import { groupByDay, periodRange } from './dates.ts'
 import { validateDepositAmount } from './deposit-rules.ts'
 import { formatDateTime, formatMoney, formatRelativeTime, formatSignedMoney, formatUnitPrice } from './format.ts'
-import { parseComments, validateLink, validateQuantity } from './order-rules.ts'
+import { validateLink, validateQuantity } from './order-rules.ts'
 import { calcOrderTotal } from './pricing.ts'
+import { splitLines } from './text.ts'
 import { buildVietQr, crc16 } from './vietqr.ts'
 import { buildXlsx, crc32 } from './xlsx.ts'
 
@@ -39,8 +40,8 @@ test('số điện thoại Việt Nam, cho phép bỏ trống', () => {
 })
 
 test('mỗi dòng có nội dung là một bình luận', () => {
-  assert.deepEqual(parseComments('một\n\n  hai  \r\n   \nba'), ['một', 'hai', 'ba'])
-  assert.deepEqual(parseComments(' \n '), [])
+  assert.deepEqual(splitLines('một\n\n  hai  \r\n   \nba'), ['một', 'hai', 'ba'])
+  assert.deepEqual(splitLines(' \n '), [])
 })
 
 test('định dạng tiền và thời gian kiểu Việt Nam', () => {

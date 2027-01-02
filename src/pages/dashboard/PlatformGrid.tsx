@@ -75,10 +75,10 @@ export function PlatformGrid() {
       >
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
           {selected?.categories.map((category) => (
-            <li key={category.id}>
+            <li key={category.id} className="group">
               <Link
                 to={paths.order(selected.slug, category.slug)}
-                className="group flex h-full flex-col items-center gap-2.5 rounded-2xl border border-line/70 px-3 py-5 text-center transition duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-lg hover:shadow-primary/15"
+                className="flex h-full lift flex-col items-center gap-2.5 rounded-2xl border border-line/70 px-3 py-5 text-center group-hover:border-primary/40 group-hover:shadow-lg group-hover:shadow-primary/15"
               >
                 <span className="grid size-12 place-items-center rounded-xl bg-primary/12 transition-transform duration-300 group-hover:scale-105">
                   <PlatformIcon slug={selected.slug} size={28} />

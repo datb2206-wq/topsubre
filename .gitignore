@@ -8,3 +8,9 @@ dist
 !.vscode/extensions.json
 .idea
 .DS_Store
+
+# Mã nguồn web cũ để ở máy tham khảo, không đưa lên kho công khai
+/views/
+/ajaxs/
+/libs/
+/HUONG-DAN-*.txt

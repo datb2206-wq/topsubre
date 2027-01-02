@@ -1,4 +1,4 @@
-import { ArrowDownLeftIcon, ArrowUpRightIcon, ArrowUUpLeftIcon, type Icon } from '@phosphor-icons/react'
+import { ArrowDownLeftIcon, ArrowUpRightIcon, ArrowUUpLeftIcon, type Icon, PlusMinusIcon } from '@phosphor-icons/react'
 import type { TransactionType } from '@/types'
 import type { Tone } from './labels'
 
@@ -7,6 +7,7 @@ export const transactionTypes: Record<TransactionType, { label: string; icon: Ic
   deposit: { label: 'Nạp tiền', icon: ArrowDownLeftIcon, tone: 'success' },
   order: { label: 'Mua dịch vụ', icon: ArrowUpRightIcon, tone: 'danger' },
   refund: { label: 'Hoàn tiền', icon: ArrowUUpLeftIcon, tone: 'warning' },
+  adjust: { label: 'Điều chỉnh', icon: PlusMinusIcon, tone: 'info' },
 }
 
 export function amountClass(amount: number): string {

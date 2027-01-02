@@ -1,3 +1,4 @@
+import { removeAccents } from '../../lib/text.ts'
 import type { PriceListGroup } from '../../types/service.ts'
 
 export interface NumberedGroup extends PriceListGroup {
@@ -15,24 +16,16 @@ export function numberGroups(groups: PriceListGroup[]): NumberedGroup[] {
   })
 }
 
-/** Bỏ dấu tiếng Việt để gõ "like viet" vẫn tìm ra "Like Việt". */
-const normalize = (text: string) =>
-  text
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
-    .replace(/đ/gi, 'd')
-    .toLowerCase()
-
 /** Tìm theo tên nhóm thì giữ cả nhóm, còn lại tìm theo tên, mã ngắn hoặc ID của từng server. */
 export function filterGroups<T extends PriceListGroup>(groups: T[], platform: string, search: string): T[] {
-  const keyword = normalize(search.trim())
+  const keyword = removeAccents(search.trim())
   return groups
     .filter((group) => platform === '' || group.platform.slug === platform)
     .map((group) => {
-      if (normalize(`${group.platform.name} - ${group.category.name}`).includes(keyword)) return group
+      if (removeAccents(`${group.platform.name} - ${group.category.name}`).includes(keyword)) return group
       const servers = group.servers.filter(
         (server) =>
-          normalize(server.name).includes(keyword) ||
+          removeAccents(server.name).includes(keyword) ||
           [server.code, String(server.id), `id ${server.id}`].some((text) => text.startsWith(keyword)),
       )
       return { ...group, servers }

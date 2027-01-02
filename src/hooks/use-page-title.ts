@@ -1,8 +1,9 @@
 import { useEffect } from 'react'
-import { site } from '@/config/site'
+import { useSite } from './use-site'
 
 export function usePageTitle(title: string) {
+  const { name } = useSite()
   useEffect(() => {
-    document.title = `${title} - ${site.name}`
-  }, [title])
+    document.title = `${title} - ${name}`
+  }, [title, name])
 }

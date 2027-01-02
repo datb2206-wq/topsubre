@@ -74,8 +74,10 @@ export function LoginPage() {
         Đăng nhập
       </Button>
       {IS_MOCK && (
-        <p className="rounded-md bg-primary/10 px-4 py-3 text-center text-sm text-ink-2">
+        <p className="rounded-md bg-primary/10 px-4 py-3 text-center text-sm leading-relaxed text-ink-2">
           Tài khoản dùng thử: <b className="font-semibold">demo</b> / <b className="font-semibold">demo1234</b>
+          <br />
+          Khu quản trị: <b className="font-semibold">admin</b> / <b className="font-semibold">admin1234</b>
         </p>
       )}
       <p className="pt-2 pb-4 text-center text-base">

@@ -1,4 +1,4 @@
-import { isPeriod } from '@/config/filters'
+import { pickPeriod } from '@/config/filters'
 import { periodRange } from '@/lib/dates'
 import type { ListQuery } from '@/types'
 import { useUrlParams } from './use-url-params'
@@ -6,7 +6,19 @@ import { useUrlParams } from './use-url-params'
 const PAGE = 'trang'
 const PAGE_SIZE = 'so-dong'
 const SORT = 'sap-xep'
-const FILTERS = ['thoi-gian', 'trang-thai', 'dich-vu', 'tim', 'ma', 'id'] as const
+const FILTERS = [
+  'thoi-gian',
+  'trang-thai',
+  'dich-vu',
+  'tim',
+  'ma',
+  'id',
+  'khach',
+  'loai',
+  'vai-tro',
+  'cach-nap',
+  'nguon',
+] as const
 
 /** Tên các tham số lọc trên URL. */
 export type ListFilter = (typeof FILTERS)[number] | typeof SORT
@@ -19,7 +31,7 @@ export function useListParams(pageSizes: readonly number[]) {
   const [params, change] = useUrlParams()
   const get = (filter: ListFilter) => params.get(filter) ?? ''
 
-  const period = get('thoi-gian')
+  const period = pickPeriod(get('thoi-gian'))
   const requestedSize = Number(params.get(PAGE_SIZE))
   const query: ListQuery & { page: number; pageSize: number } = {
     page: Math.max(1, Math.floor(Number(params.get(PAGE))) || 1),
@@ -27,7 +39,7 @@ export function useListParams(pageSizes: readonly number[]) {
     search: get('tim').trim() || undefined,
     codes: get('ma').trim() || undefined,
     sort: get(SORT) === 'cu-nhat' ? 'oldest' : undefined,
-    ...(isPeriod(period) && periodRange(period)),
+    ...(period && periodRange(period)),
   }
 
   return {

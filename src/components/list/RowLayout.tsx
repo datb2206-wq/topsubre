@@ -35,7 +35,7 @@ export function MetaLine({ isSingleLine = false, children }: MetaLineProps) {
           key={index}
           className={cn(
             "relative flex max-w-full min-w-0 items-center gap-1 before:absolute before:-left-3 before:content-['·']",
-            isSingleLine && '@4xl/rows:not-has-[a]:shrink-0',
+            isSingleLine && '@4xl/rows:not-has-[.truncate]:shrink-0',
           )}
         >
           {item}

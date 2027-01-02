@@ -75,6 +75,8 @@ export interface RecordListProps<T> {
   columns?: Column<T>[]
   /** Thay cho dòng đếm ở góc trái, dùng khi đang chọn nhiều dòng. */
   summary?: ReactNode
+  /** Gom theo ngày. Tắt khi danh sách không xếp theo thời gian. */
+  isGrouped?: boolean
 }
 
 /** Danh sách có phân trang, gom theo ngày, bấm vào dòng để xem chi tiết. Tự lo các trạng thái đang tải, lỗi và trống. */
@@ -89,6 +91,7 @@ export function RecordList<T extends { id: number; createdAt: string }>({
   getLabel,
   columns,
   summary,
+  isGrouped = true,
 }: RecordListProps<T>) {
   const [view, setView] = useView()
   const panelRef = useRef<HTMLElement>(null)
@@ -123,6 +126,13 @@ export function RecordList<T extends { id: number; createdAt: string }>({
         </EmptyState>
       )
     }
+    const renderRows = (items: T[]) => (
+      <ul className={rowsCardClass}>
+        {items.map((item) => (
+          <RecordRow key={item.id} content={renderRow(item)} label={getLabel(item)} renderDetail={() => renderDetail(item)} />
+        ))}
+      </ul>
+    )
     return (
       <div className={cn('transition-opacity', isPlaceholderData && 'opacity-60')}>
         {isTable && (
@@ -132,24 +142,22 @@ export function RecordList<T extends { id: number; createdAt: string }>({
         )}
         {/* Khung hẹp không đủ chỗ cho bảng nên luôn xem dạng dòng. */}
         <div className={cn('space-y-3.5', isTable && '@4xl/rows:hidden')}>
-          {groupByDay(data.items).map((group) => (
-            <section key={group.date}>
-              <h2 className="mb-2 flex items-baseline gap-2 px-1 text-[13px] leading-[18px] font-semibold text-ink">
-                {formatWeekday(group.date)}
-                <time dateTime={group.date} className="flex-1 font-normal text-ink-3">
-                  {formatDate(group.date)}
-                </time>
-                <span className="font-normal text-ink-3">
-                  {group.items.length} {unit}
-                </span>
-              </h2>
-              <ul className={rowsCardClass}>
-                {group.items.map((item) => (
-                  <RecordRow key={item.id} content={renderRow(item)} label={getLabel(item)} renderDetail={() => renderDetail(item)} />
-                ))}
-              </ul>
-            </section>
-          ))}
+          {isGrouped
+            ? groupByDay(data.items).map((group) => (
+                <section key={group.date}>
+                  <h2 className="mb-2 flex items-baseline gap-2 px-1 text-[13px] leading-[18px] font-semibold text-ink">
+                    {formatWeekday(group.date)}
+                    <time dateTime={group.date} className="flex-1 font-normal text-ink-3">
+                      {formatDate(group.date)}
+                    </time>
+                    <span className="font-normal text-ink-3">
+                      {group.items.length} {unit}
+                    </span>
+                  </h2>
+                  {renderRows(group.items)}
+                </section>
+              ))
+            : renderRows(data.items)}
         </div>
         <div className="mt-3.5 border-t border-line pt-4">
           <Pagination data={data} unit={unit} onChange={changePage} />

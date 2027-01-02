@@ -40,7 +40,8 @@ function TransferCode({ label, code }: { label: string; code: string }) {
 
 /** Thông tin để khách chuyển tiền cho một hóa đơn đang chờ. */
 export function PaymentGuide({ invoice }: { invoice: DepositInvoice }) {
-  const { payment, amount, code } = invoice
+  const { payment, amount, bonus, code } = invoice
+  const bonusRow = bonus > 0 && <PaymentRow label="Khuyến mãi" value={`+${formatMoney(bonus)}`} />
 
   if (payment.type === 'binance') {
     return (
@@ -60,6 +61,7 @@ export function PaymentGuide({ invoice }: { invoice: DepositInvoice }) {
             copyLabel="số USDT"
           />
           <PaymentRow label="Tương đương" value={formatMoney(amount)} />
+          {bonusRow}
         </dl>
         <TransferCode label="Ghi chú khi gửi (bắt buộc)" code={code} />
       </>
@@ -91,6 +93,7 @@ export function PaymentGuide({ invoice }: { invoice: DepositInvoice }) {
           <PaymentRow label="Chủ tài khoản" value={payment.accountName} />
           <PaymentRow label="Số tài khoản" value={accountNumber} copyLabel="số tài khoản" />
           <PaymentRow label="Số tiền" value={formatMoney(amount)} copyValue={String(amount)} copyLabel="số tiền" />
+          {bonusRow}
         </dl>
         <TransferCode label="Nội dung chuyển khoản (bắt buộc)" code={code} />
       </div>

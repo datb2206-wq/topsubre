@@ -1,4 +1,4 @@
-import { ArrowsOutIcon, ListIcon } from '@phosphor-icons/react'
+import { ArrowsOutIcon, ListIcon, StorefrontIcon } from '@phosphor-icons/react'
 import { Link } from 'react-router'
 import { Logo } from '@/components/shared/Logo'
 import { buttonClass } from '@/components/ui/button-styles'
@@ -14,7 +14,13 @@ function toggleFullscreen() {
   else void document.documentElement.requestFullscreen()
 }
 
-export function Header({ onOpenMenu }: { onOpenMenu: () => void }) {
+interface HeaderProps {
+  onOpenMenu: () => void
+  /** Khu quản trị có nút về web thay cho ô chọn loại tiền, vì ở đó luôn tính bằng VNĐ. */
+  isAdmin?: boolean
+}
+
+export function Header({ onOpenMenu, isAdmin = false }: HeaderProps) {
   const { user, isPending } = useAuth()
 
   return (
@@ -31,7 +37,15 @@ export function Header({ onOpenMenu }: { onOpenMenu: () => void }) {
         <Logo isCompact />
       </div>
       <div className="ml-auto flex items-center gap-2.5 sm:gap-4">
-        <CurrencyMenu className="max-[359px]:hidden" />
+        {isAdmin ? (
+          <Link to={paths.home} className={buttonClass({ variant: 'soft', size: 'md' })}>
+            <StorefrontIcon size={18} weight="duotone" aria-hidden />
+            {/* Máy nhỏ chỉ còn biểu tượng, nhường chỗ cho tên đăng nhập dài. */}
+            <span className="max-[389px]:sr-only">Xem web</span>
+          </Link>
+        ) : (
+          <CurrencyMenu className="max-[359px]:hidden" />
+        )}
         {document.fullscreenEnabled && (
           <button
             type="button"
@@ -45,7 +59,7 @@ export function Header({ onOpenMenu }: { onOpenMenu: () => void }) {
         {isPending ? (
           <Skeleton className="h-10 w-32" />
         ) : user ? (
-          <UserMenu user={user} />
+          <UserMenu user={user} isAdmin={isAdmin} />
         ) : (
           <div className="flex items-center gap-2">
             <Link to={paths.login} className={buttonClass({ variant: 'outline', size: 'sm' })}>

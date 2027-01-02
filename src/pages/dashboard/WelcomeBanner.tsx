@@ -1,10 +1,11 @@
-import { site } from '@/config/site'
 import { useAuth } from '@/hooks/use-auth'
+import { useSite } from '@/hooks/use-site'
 import { cn } from '@/lib/cn'
 import { HeroArt } from './HeroArt'
 
 export function WelcomeBanner() {
   const { user, isPending } = useAuth()
+  const { groupUrl } = useSite()
   return (
     <section className="grid grid-cols-1 rounded-lg bg-primary/20 p-6 shadow-sm md:grid-cols-6 dark:bg-primary/15">
       <div className="flex min-w-0 flex-col items-start md:col-span-4">
@@ -22,7 +23,7 @@ export function WelcomeBanner() {
           Bấm vào tham gia nhóm bên dưới để nhận cập nhật và thông báo mới nhất từ hệ thống!
         </p>
         <a
-          href={site.groupUrl}
+          href={groupUrl}
           target="_blank"
           rel="noreferrer"
           className="relative mt-auto inline-flex h-[42px] shine items-center overflow-hidden rounded-full bg-primary px-5 text-base font-semibold tracking-wide whitespace-nowrap text-white transition-colors duration-300 hover:bg-primary-hover max-[359px]:text-sm"

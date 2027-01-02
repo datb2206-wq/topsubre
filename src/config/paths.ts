@@ -17,3 +17,21 @@ export const paths = {
   register: '/dang-ky',
   forgotPassword: '/quen-mat-khau',
 }
+
+/** Khu quản trị. */
+export const adminPaths = {
+  overview: '/admin',
+  orders: '/admin/don-hang',
+  users: '/admin/thanh-vien',
+  user: (id: number | string) => `/admin/thanh-vien/${id}`,
+  deposits: '/admin/nap-tien',
+  transactions: '/admin/bien-dong',
+  services: '/admin/dich-vu',
+  categories: '/admin/danh-muc',
+  suppliers: '/admin/nguon-api',
+  payment: '/admin/cach-nap',
+  content: '/admin/noi-dung',
+  security: '/admin/bao-mat',
+  logs: '/admin/nhat-ky',
+  settings: '/admin/cai-dat',
+}

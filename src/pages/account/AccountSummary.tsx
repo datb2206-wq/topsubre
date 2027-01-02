@@ -2,6 +2,7 @@ import { ArrowCircleDownIcon, CalendarBlankIcon, type Icon, PlusCircleIcon, Shop
 import { Link } from 'react-router'
 import { Avatar } from '@/components/shared/Avatar'
 import { Money } from '@/components/shared/Money'
+import { StatTile } from '@/components/shared/StatTile'
 import { pingClass } from '@/components/ui/Badge'
 import { buttonClass } from '@/components/ui/button-styles'
 import { paddedCardClass } from '@/components/ui/card-styles'
@@ -60,18 +61,10 @@ export function AccountSummary({ user }: { user: User }) {
         </Link>
       </div>
       <dl className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-3">
-        {tiles.map(({ key, label: tileLabel, icon: TileIcon, iconClassName }) => (
-          <div key={key} className="flex min-h-[77px] items-center gap-3 rounded-xl bg-fill px-4 py-3">
-            <span aria-hidden className={cn('grid size-10 shrink-0 place-items-center rounded-xl', iconClassName)}>
-              <TileIcon size={20} weight="duotone" />
-            </span>
-            <div className="min-w-0">
-              <dt className="text-[13px] leading-5 font-normal text-ink-3">{tileLabel}</dt>
-              <dd className="mt-[3px] text-lg leading-7 font-bold break-words text-ink">
-                <Money value={user[key]} />
-              </dd>
-            </div>
-          </div>
+        {tiles.map(({ key, ...tile }) => (
+          <StatTile key={key} {...tile}>
+            <Money value={user[key]} />
+          </StatTile>
         ))}
       </dl>
     </section>

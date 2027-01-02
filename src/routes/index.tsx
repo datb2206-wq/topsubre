@@ -3,13 +3,10 @@ import { AppLayout } from '@/components/layout/AppLayout'
 import { PageLoader } from '@/components/ui/Spinner'
 import { paths } from '@/config/paths'
 import { NotFoundPage } from '@/pages/NotFoundPage'
+import { adminRoutes } from './admin'
 import { RequireAuth } from './RequireAuth'
 import { RouteError } from './RouteError'
 
-/**
- * Giai đoạn 2: thêm nhánh admin ngang hàng với hai nhánh dưới đây, ví dụ
- * { path: '/admin', element: <RequireAuth roles={['admin']} />, children: adminRoutes }
- */
 export const router = createBrowserRouter([
   {
     element: <AppLayout />,
@@ -94,5 +91,11 @@ export const router = createBrowserRouter([
         lazy: async () => ({ Component: (await import('@/pages/auth/ForgotPasswordPage')).ForgotPasswordPage }),
       },
     ],
+  },
+  {
+    errorElement: <RouteError />,
+    HydrateFallback: PageLoader,
+    lazy: async () => ({ Component: (await import('@/components/layout/AdminLayout')).AdminLayout }),
+    children: adminRoutes,
   },
 ])

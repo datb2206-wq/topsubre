@@ -165,6 +165,14 @@
   box-shadow: var(--card-shadow);
 }
 
+/*
+ * Thẻ nhấc nhẹ khi rê chuột. Class group đặt ở phần tử bọc ngoài, phần đó đứng yên nên chuột để sát mép dưới vẫn được tính.
+ * Nếu đặt ngay trên thẻ thì thẻ nhấc lên là rời khỏi chuột, hạ xuống lại chạm chuột, thành ra giật liên tục.
+ */
+@utility lift {
+  @apply transition duration-300 group-hover:-translate-y-1;
+}
+
 /* ---------- Mũi tên của ô chọn, vẽ lại để giống nhau trên mọi trình duyệt ---------- */
 
 @utility select-caret {

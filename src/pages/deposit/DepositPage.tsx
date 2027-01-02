@@ -27,7 +27,7 @@ export function DepositPage() {
         <>
           <div className="space-y-6 sm:space-y-10">
             <DepositNotes notes={data.notes} />
-            <DepositMethods methods={data.methods} />
+            <DepositMethods methods={data.methods} promotions={data.promotions} />
           </div>
           <DepositNoticePopup notes={data.notes} />
         </>

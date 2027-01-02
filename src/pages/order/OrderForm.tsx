@@ -11,8 +11,9 @@ import { useAuth } from '@/hooks/use-auth'
 import { useCreateOrder } from '@/hooks/use-orders'
 import { cn } from '@/lib/cn'
 import { formatNumber } from '@/lib/format'
-import { LIVESTREAM_MINUTES, parseComments, validateLink, validateQuantity } from '@/lib/order-rules'
+import { LIVESTREAM_MINUTES, validateLink, validateQuantity } from '@/lib/order-rules'
 import { calcOrderTotal } from '@/lib/pricing'
+import { splitLines } from '@/lib/text'
 import type { CreateOrderInput, Reaction, ServiceCategory, ServiceServer } from '@/types'
 import { OrderConfirmModal } from './OrderConfirmModal'
 import { OrderSummary } from './OrderSummary'
@@ -51,7 +52,7 @@ export function OrderForm({ category, servers, server, onServerChange }: OrderFo
 
   const isComment = category.formType === 'comment'
   const isLivestream = category.formType === 'livestream'
-  const comments = isComment ? parseComments(commentText) : []
+  const comments = isComment ? splitLines(commentText) : []
   const suggestedQuantity = Math.min(Math.max(DEFAULT_QUANTITY, server.min), server.max)
   const quantity = isComment ? comments.length : Number(quantityText ?? suggestedQuantity)
 

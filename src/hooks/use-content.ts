@@ -22,8 +22,8 @@ export function usePosts() {
   return useQuery({ queryKey: queryKeys.posts, queryFn: contentService.posts })
 }
 
-export function usePost(slug: string) {
-  return useQuery({ queryKey: queryKeys.post(slug), queryFn: () => contentService.post(slug) })
+export function usePost(slug: string, { isEnabled = true } = {}) {
+  return useQuery({ queryKey: queryKeys.post(slug), queryFn: () => contentService.post(slug), enabled: isEnabled })
 }
 
 export function useTerms() {

@@ -4,6 +4,7 @@ import { ApiError } from './http'
 
 export const queryKeys = {
   me: ['me'],
+  site: ['site'],
   dashboard: ['dashboard'],
   catalog: ['catalog'],
   priceList: ['price-list'],
@@ -24,6 +25,8 @@ export const queryKeys = {
   terms: ['terms'],
   apiKey: ['api-key'],
   telegram: ['telegram'],
+  /** Dữ liệu của khu quản trị, mỗi loại một tên. */
+  admin: (name: string, query?: object) => (query ? ['admin', name, query] : ['admin', name]),
 }
 
 /** Phiên hết hạn giữa chừng: đưa giao diện về trạng thái khách. */

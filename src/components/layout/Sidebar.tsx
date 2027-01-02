@@ -9,17 +9,9 @@ import { mainNav, type NavLink as NavLinkItem } from '@/config/navigation'
 import { paths } from '@/config/paths'
 import { useCatalog } from '@/hooks/use-catalog'
 import { cn } from '@/lib/cn'
+import { sidebarIconClass, sidebarItemClass } from './sidebar-styles'
 
 const COLLAPSE_MS = 300
-
-/** Icon nghiêng nhẹ khi rê chuột vào mục menu. */
-const itemIconClass = 'transition-transform duration-300 group-hover/item:scale-115 group-hover/item:-rotate-8'
-
-const itemClass = (isActive: boolean) =>
-  cn(
-    'group/item flex w-full cursor-pointer items-center gap-3.5 rounded-md px-5 py-3 text-left text-sm font-medium transition-colors',
-    isActive ? 'bg-primary/10 text-primary-ink' : 'text-ink-2 hover:bg-primary/6 hover:text-primary-ink',
-  )
 
 interface SidebarGroupProps {
   icon: ReactNode
@@ -35,7 +27,7 @@ interface SidebarGroupProps {
 function SidebarGroup({ icon, label, links, hasCaret = true, isActive, isOpen, onToggle, onNavigate }: SidebarGroupProps) {
   return (
     <li>
-      <button type="button" aria-expanded={isOpen} onClick={onToggle} className={itemClass(isActive)}>
+      <button type="button" aria-expanded={isOpen} onClick={onToggle} className={sidebarItemClass(isActive)}>
         {icon}
         <span className="flex-1">{label}</span>
         {hasCaret && (
@@ -122,7 +114,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
             children ? (
               <SidebarGroup
                 key={to}
-                icon={<ItemIcon size={20} aria-hidden className={itemIconClass} />}
+                icon={<ItemIcon size={20} aria-hidden className={sidebarIconClass} />}
                 label={label}
                 links={children}
                 hasCaret={false}
@@ -131,8 +123,8 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
             ) : (
               <li key={to}>
                 {/* Trang con vẫn làm sáng mục cha, trừ trang tạo đơn vì đã có nhóm nền tảng bên dưới. */}
-                <NavLink end={to === paths.services} to={to} onClick={onNavigate} className={({ isActive }) => itemClass(isActive)}>
-                  <ItemIcon size={20} aria-hidden className={itemIconClass} />
+                <NavLink end={to === paths.services} to={to} onClick={onNavigate} className={({ isActive }) => sidebarItemClass(isActive)}>
+                  <ItemIcon size={20} aria-hidden className={sidebarIconClass} />
                   {label}
                 </NavLink>
               </li>
@@ -146,7 +138,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
               <SidebarGroup
                 key={platform.id}
                 icon={
-                  <span className={cn('grid size-[25px] place-items-center', itemIconClass)}>
+                  <span className={cn('grid size-[25px] place-items-center', sidebarIconClass)}>
                     <PlatformIcon slug={platform.slug} size={21} />
                   </span>
                 }

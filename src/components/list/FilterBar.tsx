@@ -74,8 +74,8 @@ export function FilterSearch({ list, filter, label, placeholder }: FilterFieldPr
 }
 
 /** Hai ô lọc có ở mọi danh sách. */
-export function PeriodFilter({ list }: { list: ListParams }) {
-  return <FilterSelect list={list} filter="thoi-gian" label="Thời gian" options={periodOptions} />
+export function PeriodFilter({ list, label = 'Thời gian' }: { list: ListParams; label?: string }) {
+  return <FilterSelect list={list} filter="thoi-gian" label={label} options={periodOptions} />
 }
 
 export function SortFilter({ list }: { list: ListParams }) {

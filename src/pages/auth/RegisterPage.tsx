@@ -1,11 +1,14 @@
 import { type SubmitEvent, useState } from 'react'
 import { Link, useLocation } from 'react-router'
+import { SupportLink } from '@/components/shared/SupportLink'
 import { Button } from '@/components/ui/Button'
+import { buttonClass } from '@/components/ui/button-styles'
 import { Field } from '@/components/ui/Field'
 import { Input, PasswordInput } from '@/components/ui/Input'
 import { paths } from '@/config/paths'
 import { useRegister } from '@/hooks/use-auth'
 import { usePageTitle } from '@/hooks/use-page-title'
+import { useSite } from '@/hooks/use-site'
 import {
   PASSWORD_MIN_LENGTH,
   validateConfirmation,
@@ -16,8 +19,7 @@ import {
 import { ApiError } from '@/lib/http'
 import { RememberRow } from './RememberRow'
 
-export function RegisterPage() {
-  usePageTitle('Đăng ký')
+function RegisterForm() {
   const register = useRegister()
   const location = useLocation()
   const [username, setUsername] = useState('')
@@ -114,4 +116,24 @@ export function RegisterPage() {
       </p>
     </form>
   )
+}
+
+function RegistrationClosed() {
+  return (
+    <div className="pt-8 pb-2 text-center">
+      <h1 className="text-2xl font-semibold text-ink">Tạm ngừng đăng ký</h1>
+      <p className="mt-4 mb-8 text-base leading-relaxed">
+        Web đang không nhận tài khoản mới. Nếu cần mở tài khoản, hãy <SupportLink>nhắn bộ phận hỗ trợ</SupportLink>.
+      </p>
+      <Link to={paths.login} className={buttonClass({ size: 'lg', block: true })}>
+        Về trang đăng nhập
+      </Link>
+    </div>
+  )
+}
+
+export function RegisterPage() {
+  usePageTitle('Đăng ký')
+  const { isRegistrationOpen } = useSite()
+  return isRegistrationOpen ? <RegisterForm /> : <RegistrationClosed />
 }

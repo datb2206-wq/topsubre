@@ -22,23 +22,23 @@ export function formatNumber(value: number): string {
   return integer.format(value)
 }
 
-/** Số tiền luôn tính bằng VNĐ, chọn USD thì quy đổi theo tỉ giá trong config/site.ts. */
-export function formatMoney(value: number, currency: Currency = 'VND'): string {
-  return currency === 'USD' ? usd.format(value / site.usdRate) : `${integer.format(value)} VNĐ`
+/** Số tiền luôn tính bằng VNĐ, chọn USD thì quy đổi theo `usdRate`. */
+export function formatMoney(value: number, currency: Currency = 'VND', usdRate = site.usdRate): string {
+  return currency === 'USD' ? usd.format(value / usdRate) : `${integer.format(value)} VNĐ`
 }
 
 /** Số tiền kèm dấu + hoặc −, dùng cho biến động số dư. */
-export function formatSignedMoney(value: number, currency: Currency = 'VND'): string {
+export function formatSignedMoney(value: number, currency: Currency = 'VND', usdRate = site.usdRate): string {
   const sign = value > 0 ? '+' : value < 0 ? '−' : ''
-  return sign + formatMoney(Math.abs(value), currency)
+  return sign + formatMoney(Math.abs(value), currency, usdRate)
 }
 
 /**
  * Đổi giá VNĐ/1.000 thành giá cho 1 đơn vị, ví dụ 1900 thành "1,9 VNĐ /1".
  * USD giữ nguyên giá cho 1.000 đơn vị vì giá cho 1 đơn vị quá nhỏ.
  */
-export function formatUnitPrice(rate: number, perMinute = false, currency: Currency = 'VND'): string {
-  const price = currency === 'USD' ? `${usd.format(rate / site.usdRate)} /1000` : `${decimal.format(rate / 1000)} VNĐ /1`
+export function formatUnitPrice(rate: number, perMinute = false, currency: Currency = 'VND', usdRate = site.usdRate): string {
+  const price = currency === 'USD' ? `${usd.format(rate / usdRate)} /1000` : `${decimal.format(rate / 1000)} VNĐ /1`
   return price + (perMinute ? '/phút' : '')
 }
 
@@ -61,6 +61,23 @@ export function formatTime(iso: string): string {
 export function formatWeekday(iso: string): string {
   const name = weekday.format(new Date(iso)).toLowerCase()
   return name.charAt(0).toUpperCase() + name.slice(1)
+}
+
+const COMPACT_UNITS = [
+  [1_000_000_000, ' tỷ'],
+  [1_000_000, ' tr'],
+  [1000, 'k'],
+] as const
+
+/** 1.250.000 thành "1,25 tr", dùng ở chỗ hẹp như trục của biểu đồ. */
+export function formatCompact(value: number): string {
+  const [size, unit] = COMPACT_UNITS.find(([threshold]) => Math.abs(value) >= threshold) ?? [1, '']
+  return decimal.format(Math.round((value / size) * 100) / 100) + unit
+}
+
+/** 31/12 */
+export function formatDayMonth(iso: string): string {
+  return formatDate(iso).slice(0, 5)
 }
 
 const MINUTE = 60_000
