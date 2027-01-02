@@ -35,6 +35,12 @@ const looks = {
     iconWeight: 'regular',
     className: 'size-[46px] rounded-md border border-line bg-surface text-ink-2 hover:border-primary hover:text-primary-ink',
   },
+  /** Tím nhạt, cao bằng ô nhập đứng cạnh. */
+  tint: {
+    iconSize: 16,
+    iconWeight: 'bold',
+    className: 'h-[46px] gap-[7px] rounded-lg bg-primary/12 px-[19px] text-[15px] font-semibold text-primary-deep hover:bg-primary/20',
+  },
   /** Nút chính, cao bằng ô nhập đứng cạnh. */
   strong: {
     iconSize: 17,
@@ -43,11 +49,13 @@ const looks = {
   },
 } satisfies Record<string, Look>
 
+export type CopyButtonLook = keyof typeof looks
+
 interface CopyButtonProps {
   value: string
   /** Tên của giá trị được sao chép, ví dụ "số tài khoản". */
   label: string
-  look?: keyof typeof looks
+  look?: CopyButtonLook
   /** Hiện chữ "Sao chép" bên cạnh icon. */
   hasText?: boolean
   className?: string

@@ -1,10 +1,11 @@
 import { LockKeyIcon } from '@phosphor-icons/react'
 import { type SubmitEvent, useState } from 'react'
+import { AuthenticatorCodeField } from '@/components/shared/AuthenticatorCodeField'
 import { Button } from '@/components/ui/Button'
 import { Field } from '@/components/ui/Field'
 import { PasswordInput } from '@/components/ui/Input'
 import { useChangePassword } from '@/hooks/use-account'
-import { PASSWORD_MIN_LENGTH, validateConfirmation, validateNewPassword } from '@/lib/account-rules'
+import { AUTHENTICATOR_CODE_LENGTH, validateConfirmation, validateNewPassword } from '@/lib/account-rules'
 import { ApiError } from '@/lib/http'
 import { toast } from '@/lib/toast'
 import type { User } from '@/types'
@@ -14,6 +15,7 @@ export function ChangePasswordForm({ user }: { user: User }) {
   const [currentPassword, setCurrentPassword] = useState('')
   const [newPassword, setNewPassword] = useState('')
   const [confirmation, setConfirmation] = useState('')
+  const [code, setCode] = useState('')
   const [hasSubmitted, setHasSubmitted] = useState(false)
 
   const errors = {
@@ -22,20 +24,22 @@ export function ChangePasswordForm({ user }: { user: User }) {
       validateNewPassword(newPassword) ??
       (newPassword === currentPassword ? 'Mật khẩu mới phải khác mật khẩu hiện tại' : null),
     confirmation: validateConfirmation(newPassword, confirmation),
+    code: user.hasTwoFactor && code.length !== AUTHENTICATOR_CODE_LENGTH ? 'Vui lòng nhập đủ 6 số' : null,
   }
   const serverErrors = changePassword.error instanceof ApiError ? changePassword.error.fieldErrors : {}
 
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
     setHasSubmitted(true)
-    if (errors.current || errors.next || errors.confirmation) return
+    if (Object.values(errors).some(Boolean)) return
     changePassword.mutate(
-      { currentPassword, newPassword },
+      { currentPassword, newPassword, code: code || undefined },
       {
         onSuccess: () => {
           setCurrentPassword('')
           setNewPassword('')
           setConfirmation('')
+          setCode('')
           setHasSubmitted(false)
           toast.success('Đã đổi mật khẩu và tạo API key mới')
         },
@@ -69,7 +73,7 @@ export function ChangePasswordForm({ user }: { user: User }) {
             <PasswordInput
               {...control}
               isInset
-              placeholder={`Nhập mật khẩu mới, ít nhất ${PASSWORD_MIN_LENGTH} ký tự`}
+              placeholder="Nhập mật khẩu mới"
               value={newPassword}
               onChange={(event) => setNewPassword(event.target.value)}
               autoComplete="new-password"
@@ -88,10 +92,20 @@ export function ChangePasswordForm({ user }: { user: User }) {
             />
           )}
         </Field>
+        {user.hasTwoFactor && (
+          <AuthenticatorCodeField
+            value={code}
+            onChange={(next) => {
+              setCode(next)
+              changePassword.reset()
+            }}
+            error={hasSubmitted ? (errors.code ?? serverErrors.code) : null}
+          />
+        )}
       </div>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
         <Button type="submit" variant="strong" size="form" isLoading={changePassword.isPending}>
-          {!changePassword.isPending && <LockKeyIcon size={18} weight="bold" aria-hidden />}
+          {!changePassword.isPending && <LockKeyIcon size={16} weight="bold" aria-hidden />}
           Đổi mật khẩu
         </Button>
         <p className="text-[13px] font-normal text-ink-3">API key cũng được đổi mới.</p>

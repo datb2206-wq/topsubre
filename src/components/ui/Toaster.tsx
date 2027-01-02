@@ -17,12 +17,13 @@ export function Toaster() {
       ref={ref}
       popover="manual"
       aria-live="polite"
-      className="pointer-events-none fixed inset-x-3 top-3 bottom-auto z-[60] flex w-auto flex-col items-center gap-2 overflow-visible bg-transparent sm:left-auto sm:right-5 sm:top-5 sm:items-end"
+      // Không che nút nào trên thanh đầu trang: máy tính thì nằm ở khoảng trống giữa thanh, điện thoại thì ngay dưới thanh.
+      className="pointer-events-none fixed inset-x-3 top-20 bottom-auto z-[60] flex w-auto flex-col items-center gap-2 overflow-visible bg-transparent lg:top-3"
     >
       {items.map((item) => (
         <div
           key={item.id}
-          className="pointer-events-auto flex w-full max-w-sm animate-rise items-center gap-3 rounded-xl border border-line bg-surface px-4 py-3 text-sm text-ink shadow-xl"
+          className="pointer-events-auto flex max-w-sm animate-rise items-center gap-3 rounded-xl border border-line bg-surface px-4 py-3 text-sm text-ink shadow-xl"
         >
           {item.tone === 'success' ? (
             <CheckCircleIcon size={22} weight="fill" aria-hidden className="shrink-0 text-emerald-500" />

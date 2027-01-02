@@ -18,13 +18,17 @@ export interface User {
   lastLoginAt: string
 }
 
-export interface LoginInput {
+/** Thao tác cần thêm mã của ứng dụng xác thực khi tài khoản đã bật bảo mật 2 lớp. */
+interface TwoFactorProtected {
+  /** Mã 6 số. Thiếu hoặc sai thì backend trả 422 kèm fieldErrors.code. */
+  code?: string
+}
+
+export interface LoginInput extends TwoFactorProtected {
   /** Tên tài khoản hoặc email. */
   identifier: string
   password: string
   remember: boolean
-  /** Mã 6 số từ ứng dụng xác thực, chỉ cần khi tài khoản đã bật bảo mật 2 lớp. */
-  code?: string
 }
 
 export interface RegisterInput {
@@ -38,7 +42,7 @@ export interface ForgotPasswordInput {
   email: string
 }
 
-export interface ChangePasswordInput {
+export interface ChangePasswordInput extends TwoFactorProtected {
   currentPassword: string
   newPassword: string
 }
@@ -49,6 +53,8 @@ export type UpdateProfileInput = Pick<User, 'fullName' | 'phone'>
 export interface ApiKey {
   apiKey: string
 }
+
+export type RenewApiKeyInput = TwoFactorProtected
 
 export interface TelegramStatus {
   /** Tên tài khoản Telegram đang nhận thông báo, null là chưa liên kết. */

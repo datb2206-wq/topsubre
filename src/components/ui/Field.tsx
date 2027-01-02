@@ -8,19 +8,21 @@ export interface FieldControlProps {
 
 interface FieldProps {
   label: string
+  /** Chỉ trình đọc màn hình thấy nhãn, dùng khi tiêu đề ngay phía trên đã nói rõ. */
+  isLabelHidden?: boolean
   error?: string | null
   hint?: ReactNode
   /** Nhận sẵn id và thuộc tính trợ năng để gắn vào ô nhập. */
   children: (control: FieldControlProps) => ReactNode
 }
 
-export function Field({ label, error, hint, children }: FieldProps) {
+export function Field({ label, isLabelHidden = false, error, hint, children }: FieldProps) {
   const id = useId()
   const messageId = `${id}-message`
   const message = error ?? hint
   return (
     <div>
-      <label htmlFor={id} className="mb-2 block font-semibold text-ink">
+      <label htmlFor={id} className={isLabelHidden ? 'sr-only' : 'mb-2 block font-semibold text-ink'}>
         {label}
       </label>
       {children({

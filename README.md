@@ -54,9 +54,9 @@ Dữ liệu đi theo một đường: trang → `hooks` → `services` → `lib/
 | `POST /auth/logout` | | `null` |
 | `POST /auth/forgot-password` | `ForgotPasswordInput` | `null`, kể cả khi email không tồn tại |
 | `POST /account/profile` | `UpdateProfileInput` | `User` |
-| `POST /account/password` | `ChangePasswordInput` | `null`. API key cũng được thay bằng khóa mới |
+| `POST /account/password` | `ChangePasswordInput` | `null`. API key cũng được thay bằng khóa mới. Lỗi mã 2 lớp trả như lúc đăng nhập |
 | `GET /account/api-key` | | `ApiKey` |
-| `POST /account/api-key` | | `ApiKey` mới, khóa cũ hết hiệu lực |
+| `POST /account/api-key` | `RenewApiKeyInput` | `ApiKey` mới, khóa cũ hết hiệu lực. Lỗi mã 2 lớp trả như lúc đăng nhập |
 | `GET /account/telegram` | | `TelegramStatus` |
 | `POST /account/telegram/connect` | | `TelegramConnect`, link mở bot dùng một lần |
 | `POST /account/telegram/unlink` | | `TelegramStatus` |
@@ -103,7 +103,7 @@ Những phần giao diện đã có nhưng còn chờ backend:
 
 - **Tự cộng tiền nạp:** backend theo dõi tài khoản ngân hàng hoặc Binance, tìm mã hóa đơn trong nội dung chuyển khoản rồi đổi hóa đơn sang `success`. Trang hóa đơn tự hỏi lại vài giây một lần nên không phải làm gì thêm. Quá giờ trong `expiresAt` thì đổi sang `expired`.
 - **Thông báo Telegram:** backend chạy bot, nhận mã trong link `TelegramConnect` khi khách bấm Start và lưu lại tài khoản Telegram đó.
-- **Bảo mật 2 lớp:** backend tạo khóa TOTP và kiểm tra mã 6 số lúc bật, lúc tắt và lúc đăng nhập.
+- **Bảo mật 2 lớp:** backend tạo khóa TOTP và kiểm tra mã 6 số lúc bật và lúc tắt. Tài khoản đã bật thì đăng nhập, đổi mật khẩu và đổi API key cũng phải có mã đúng.
 - **Quên mật khẩu:** backend gửi email và làm trang đặt mật khẩu mới.
 - **API cho khách kết nối:** backend làm sáu địa chỉ của API V1 và địa chỉ `/api/v2` với bốn `action` (`balance`, `services`, `add`, `status`) theo đúng tài liệu trên trang Kết nối API. Nội dung tài liệu nằm ở `src/pages/api-docs/api-reference.ts`. Hai bản này xác thực bằng API key, không dùng cookie. V1 trả tiền bằng VNĐ, V2 trả bằng USD theo `usdRate`. Tài liệu hướng dẫn gửi V2 bằng JSON, nhưng backend nên nhận cả form data vì nhiều phần mềm SMM có sẵn gửi kiểu đó.
 

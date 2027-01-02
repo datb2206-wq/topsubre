@@ -14,6 +14,26 @@
   --color-strong-hover: #4a47cf;
   --color-accent: #4361ee;
   --color-accent-hover: #3550d3;
+
+  /* Màu trạng thái và icon, dịu hơn bảng màu sẵn có của Tailwind. */
+  --color-red-500: #ef4444;
+  --color-red-600: #dc2626;
+  --color-red-700: #b91c1c;
+  --color-amber-500: #f59e0b;
+  --color-amber-600: #d97706;
+  --color-amber-700: #b45309;
+  --color-amber-800: #92400e;
+  --color-green-600: #16a34a;
+  --color-green-700: #15803d;
+  --color-emerald-500: #10b981;
+  --color-emerald-600: #059669;
+  --color-emerald-700: #047857;
+  --color-emerald-800: #065f46;
+  --color-blue-500: #3b82f6;
+  --color-blue-600: #2563eb;
+  --color-blue-700: #1d4ed8;
+  --color-violet-500: #8b5cf6;
+  --color-violet-600: #7c3aed;
 }
 
 :root {
@@ -26,6 +46,8 @@
   /* Khung web: sidebar, thanh đầu trang và chân trang. */
   --chrome: #ffffff;
   --chrome-line: #e4e4e7;
+  --chrome-fill: #f4f4f5;
+  --chrome-ink: #52525b;
   --line: #e2e8f0;
   /* Viền xám không ngả xanh, của các thẻ dùng plainCardClass. */
   --line-neutral: #e4e4e7;
@@ -33,13 +55,16 @@
   --ink: #18181b;
   --ink-2: #3f3f46;
   --ink-3: #5f6d84;
+  /* Chữ phụ không ngả xanh, của các thẻ dùng plainCardClass. */
+  --ink-3-neutral: #52525b;
   /* Màu chủ đạo dành cho chữ, đủ tương phản với nền của từng chế độ. */
-  --primary-ink: #5b58e4;
+  --primary-ink: #5451d6;
   /* Đậm hơn nữa, cho chữ dạng mã và tab đang chọn trên nền tím nhạt. */
   --primary-deep: #3f3dc2;
   --card-line: rgb(0 0 0 / 0.05);
   --card-shadow: 0 4px 20px rgb(0 0 0 / 0.04), 0 2px 6px rgb(0 0 0 / 0.02);
   --card-shadow-hover: 0 8px 30px rgb(0 0 0 / 0.08), 0 4px 10px rgb(0 0 0 / 0.04);
+  --card-shadow-plain: 0 1px 2px rgb(0 0 0 / 0.035), 0 6px 20px rgb(0 0 0 / 0.04);
 }
 
 .dark {
@@ -50,17 +75,21 @@
   --fill: #222d45;
   --chrome: #09090b;
   --chrome-line: #27272a;
+  --chrome-fill: #18181b;
+  --chrome-ink: #a1a1aa;
   --line: #29344b;
   --line-neutral: #29344b;
   --line-strong: #3a4763;
   --ink: #f4f4f5;
   --ink-2: #d4d4d8;
   --ink-3: #9aa7bd;
+  --ink-3-neutral: #9aa7bd;
   --primary-ink: #9a97ff;
   --primary-deep: #b5b3ff;
   --card-line: rgb(255 255 255 / 0.06);
   --card-shadow: 0 4px 20px rgb(0 0 0 / 0.25);
   --card-shadow-hover: 0 8px 30px rgb(0 0 0 / 0.4);
+  --card-shadow-plain: 0 4px 20px rgb(0 0 0 / 0.25);
 }
 
 @theme inline {
@@ -70,6 +99,8 @@
   --color-fill: var(--fill);
   --color-chrome: var(--chrome);
   --color-chrome-line: var(--chrome-line);
+  --color-chrome-fill: var(--chrome-fill);
+  --color-chrome-ink: var(--chrome-ink);
   --color-line: var(--line);
   --color-ink: var(--ink);
   --color-ink-2: var(--ink-2);

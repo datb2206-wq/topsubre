@@ -25,7 +25,7 @@ export function BottomNav() {
                 to={to}
                 className={cn(
                   'relative flex h-full flex-col items-center justify-center gap-1 text-[11px] font-semibold transition-colors',
-                  isActive ? 'text-primary-ink' : 'text-ink-3',
+                  isActive ? 'text-primary-ink' : 'text-chrome-ink',
                 )}
               >
                 {isActive && (

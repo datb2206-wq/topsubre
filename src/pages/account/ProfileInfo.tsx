@@ -93,7 +93,7 @@ export function ProfileInfo({ user }: { user: User }) {
         ]}
       />
       <Button variant="strong" size="form" onClick={() => setIsEditing(true)} className="mt-5">
-        <PencilSimpleIcon size={17} weight="bold" aria-hidden />
+        <PencilSimpleIcon size={16} weight="bold" aria-hidden />
         Chỉnh sửa
       </Button>
     </>

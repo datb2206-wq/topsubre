@@ -2,6 +2,7 @@ import { http } from '@/lib/http'
 import type {
   ApiKey,
   ChangePasswordInput,
+  RenewApiKeyInput,
   TelegramConnect,
   TelegramStatus,
   TwoFactorCodeInput,
@@ -16,7 +17,7 @@ export const accountService = {
   changePassword: (input: ChangePasswordInput) => http.post<null>('/account/password', input),
   apiKey: () => http.get<ApiKey>('/account/api-key'),
   /** Tạo khóa mới, khóa cũ hết hiệu lực ngay. */
-  renewApiKey: () => http.post<ApiKey>('/account/api-key'),
+  renewApiKey: (input: RenewApiKeyInput) => http.post<ApiKey>('/account/api-key', input),
   telegram: () => http.get<TelegramStatus>('/account/telegram'),
   connectTelegram: () => http.post<TelegramConnect>('/account/telegram/connect'),
   unlinkTelegram: () => http.post<TelegramStatus>('/account/telegram/unlink'),

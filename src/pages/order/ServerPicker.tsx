@@ -49,7 +49,7 @@ export function ServerPicker({ servers, value, onChange, isPerMinute }: ServerPi
                   {server.tags.map((tag) => (
                     <span
                       key={tag}
-                      className="rounded-md border border-red-500/25 bg-red-500/10 px-2.5 py-1 text-xs leading-none font-bold text-red-600 uppercase dark:text-red-300"
+                      className="rounded-md border border-red-500/25 bg-red-500/10 px-2.5 py-1 text-xs leading-none font-bold text-red-700 uppercase dark:text-red-300"
                     >
                       {tag}
                     </span>

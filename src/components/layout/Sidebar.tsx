@@ -136,7 +136,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
             ),
           )}
         </ul>
-        <h2 className="px-2 py-3.5 text-sm font-medium text-ink-3">Sản phẩm & dịch vụ</h2>
+        <h2 className="px-2 py-3.5 text-sm font-medium text-chrome-ink">Sản phẩm & dịch vụ</h2>
         {platforms ? (
           <ul className="space-y-1.5">
             {platforms.map((platform) => (

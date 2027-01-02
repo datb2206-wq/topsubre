@@ -1,8 +1,9 @@
-import { DeviceMobileIcon, type Icon, KeyIcon, PaperPlaneTiltIcon, ShieldCheckIcon, UserIcon } from '@phosphor-icons/react'
-import type { ComponentType } from 'react'
+import { DeviceMobileIcon, type Icon, KeyIcon, ShieldCheckIcon, TelegramLogoIcon, UserIcon } from '@phosphor-icons/react'
+import { type ComponentType, useLayoutEffect, useRef } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { paddedCardClass } from '@/components/ui/card-styles'
 import { useTelegram } from '@/hooks/use-account'
+import { PASSWORD_MIN_LENGTH } from '@/lib/account-rules'
 import { cn } from '@/lib/cn'
 import type { User } from '@/types'
 import { ApiKeyPanel } from './ApiKeyPanel'
@@ -27,23 +28,23 @@ const tabs: Tab[] = [
     label: 'Bảo mật',
     icon: ShieldCheckIcon,
     title: 'Đổi mật khẩu',
-    description: 'Dùng mật khẩu dài, không trùng với trang khác.',
+    description: `Dùng mật khẩu từ ${PASSWORD_MIN_LENGTH} ký tự, không trùng với trang khác.`,
     Panel: ChangePasswordForm,
   },
   {
     slug: 'api-key',
     label: 'API Key',
     icon: KeyIcon,
-    title: 'API Key của bạn',
-    description: 'Dùng để đặt đơn từ website hoặc phần mềm khác.',
+    title: 'API Key',
+    description: 'Dùng để gọi API đặt đơn. Không chia sẻ cho người khác.',
     Panel: ApiKeyPanel,
   },
   {
     slug: 'telegram',
     label: 'Telegram',
-    icon: PaperPlaneTiltIcon,
-    title: 'Thông báo qua Telegram',
-    description: 'Nhận tin khi đơn chạy xong, đơn lỗi hoặc tiền nạp đã vào.',
+    icon: TelegramLogoIcon,
+    title: 'Liên kết Telegram',
+    description: 'Nhận thông báo về đơn hàng và tài khoản qua Telegram.',
     Panel: TelegramPanel,
   },
   {
@@ -51,7 +52,8 @@ const tabs: Tab[] = [
     label: 'Bảo mật 2 lớp',
     icon: DeviceMobileIcon,
     title: 'Bảo mật 2 lớp',
-    description: 'Mỗi lần đăng nhập cần thêm mã 6 số trên điện thoại, nên lộ mật khẩu cũng chưa vào được tài khoản.',
+    description:
+      'Khi bật, đăng nhập, đổi mật khẩu và đổi API key cần thêm mã 6 số từ ứng dụng xác thực (Google Authenticator, Microsoft Authenticator, Authy...).',
     Panel: TwoFactorPanel,
   },
   {
@@ -68,17 +70,27 @@ const tabs: Tab[] = [
 export function AccountSettings({ user }: { user: User }) {
   const [params] = useSearchParams()
   const { data: telegram } = useTelegram()
+  const navRef = useRef<HTMLElement>(null)
   const current = tabs.find((tab) => tab.slug === params.get('tab')) ?? tabs[0]
+
+  // Trên điện thoại hàng tab dài hơn màn hình, nên cuộn ngang tới tab đang mở.
+  useLayoutEffect(() => {
+    const nav = navRef.current
+    const link = nav?.querySelector<HTMLElement>('[aria-current]')
+    if (nav && link) nav.scrollLeft = link.offsetLeft + (link.offsetWidth - nav.clientWidth) / 2
+  }, [current])
+
   if (!current) return null
   // Chấm đỏ nhắc khách liên kết Telegram.
   const needsAttention = (tab: Tab) => tab.slug === 'telegram' && telegram?.username === null
 
   return (
     // Đổi --line cho các phần bên trong, vì ô nhập ở trang này có viền đậm hơn các trang khác.
-    <section className={cn(paddedCardClass, 'min-w-0 *:[--line:var(--line-strong)]')}>
+    <section className={cn(paddedCardClass, 'min-w-0 [--input-x:0.875rem] *:[--line:var(--line-strong)] [&_label]:mb-[7px]')}>
       <nav
+        ref={navRef}
         aria-label="Cài đặt tài khoản"
-        className="relative -mt-1.5 flex gap-[21px] overflow-x-auto border-b border-line px-2.5 [scrollbar-width:none] max-sm:gap-3 max-sm:px-0"
+        className="relative -mt-1.5 flex gap-1 overflow-x-auto border-b border-line [scrollbar-width:none]"
       >
         {tabs.map((tab) => {
           const isCurrent = tab === current
@@ -90,14 +102,16 @@ export function AccountSettings({ user }: { user: User }) {
               preventScrollReset
               aria-current={isCurrent ? 'page' : undefined}
               className={cn(
-                'flex h-11 shrink-0 items-center gap-2 border-b-2 px-1.5 text-[15px] whitespace-nowrap transition-colors',
-                isCurrent ? 'border-primary text-primary-ink' : 'border-transparent text-ink-2 hover:text-primary-ink',
+                'relative flex h-[43px] shrink-0 items-center gap-2 rounded-lg px-3.5 pb-[3px] text-[15px] font-semibold whitespace-nowrap -outline-offset-2 transition-colors',
+                isCurrent
+                  ? 'text-primary-ink after:absolute after:inset-x-2.5 after:bottom-0 after:h-px after:bg-primary'
+                  : 'text-ink-2/90 hover:text-primary-ink',
               )}
             >
-              <tab.icon size={17} weight={isCurrent ? 'duotone' : 'regular'} aria-hidden />
+              <tab.icon size={18} weight="duotone" aria-hidden />
               {tab.label}
               {needsAttention(tab) && (
-                <span className="size-1.5 rounded-full bg-red-500">
+                <span className="size-[7px] rounded-full bg-red-500">
                   <span className="sr-only">Chưa liên kết</span>
                 </span>
               )}
@@ -105,8 +119,8 @@ export function AccountSettings({ user }: { user: User }) {
           )
         })}
       </nav>
-      <h2 className="mt-5 text-lg leading-6 font-bold text-ink">{current.title}</h2>
-      <p className="mt-1 mb-5 text-sm leading-relaxed font-normal text-ink-3">{current.description}</p>
+      <h2 className="mt-[23px] text-lg leading-6 font-bold text-ink">{current.title}</h2>
+      <p className="mt-0.5 mb-[21.5px] text-sm leading-5 font-normal text-ink-3">{current.description}</p>
       <current.Panel key={current.slug} user={user} />
     </section>
   )

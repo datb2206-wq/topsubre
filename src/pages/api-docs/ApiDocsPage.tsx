@@ -1,4 +1,4 @@
-import { ArrowUpRightIcon, BookOpenIcon, BracketsCurlyIcon, LockIcon } from '@phosphor-icons/react'
+import { ArrowUpRightIcon, BookOpenIcon, BracketsCurlyIcon, LockIcon, ShieldWarningIcon } from '@phosphor-icons/react'
 import { Link, useLocation, useSearchParams } from 'react-router'
 import { CardPageHeader } from '@/components/layout/CardPageHeader'
 import { ApiKeyField } from '@/components/shared/ApiKeyField'
@@ -95,8 +95,12 @@ export function ApiDocsPage() {
           </Field>
         </div>
         {user && (
-          <div className="mt-5 border-t border-line pt-5">
-            <RenewApiKey />
+          <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-line pt-5">
+            <RenewApiKey user={user} size="card" />
+            <p className="flex items-center gap-2 text-[13px] font-normal text-ink-3">
+              <ShieldWarningIcon size={15} weight="duotone" aria-hidden className="shrink-0 text-amber-600 dark:text-amber-400" />
+              Không chia sẻ key, đổi ngay nếu nghi bị lộ.
+            </p>
           </div>
         )}
       </section>

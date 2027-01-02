@@ -18,7 +18,7 @@ export function Header({ onOpenMenu }: { onOpenMenu: () => void }) {
   const { user, isPending } = useAuth()
 
   return (
-    <header className="sticky top-0 z-40 flex h-[72px] items-center gap-2 border-b border-chrome-line bg-chrome/85 px-3 backdrop-blur-3xl sm:gap-4 lg:px-6">
+    <header className="sticky top-0 z-40 flex h-[72px] items-center gap-2 border-b border-chrome-line/80 bg-chrome/85 px-3 backdrop-blur-3xl sm:gap-4 lg:px-6 dark:bg-chrome">
       <button
         type="button"
         aria-label="Mở menu"

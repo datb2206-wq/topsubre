@@ -27,6 +27,7 @@ import type {
   PostSummary,
   PriceListGroup,
   RegisterInput,
+  RenewApiKeyInput,
   TelegramConnect,
   TelegramStatus,
   Transaction,
@@ -139,12 +140,17 @@ function requireAuthenticatorCode(code = '') {
   if (!/^\d{6}$/.test(code) || code === '000000') throw new MockError(422, message, { code: message })
 }
 
+/** Bước xác thực thêm của tài khoản đã bật bảo mật 2 lớp. */
+function requireSecondFactor({ user }: Account, code?: string) {
+  if (user.hasTwoFactor) requireAuthenticatorCode(code)
+}
+
 function login({ body }: MockRequest): User {
   const { identifier, password, code } = body as LoginInput
   const name = identifier.trim().toLowerCase()
   const account = accounts.find(({ user }) => name === user.username || name === user.email)
   if (!account || account.password !== password) throw new MockError(422, 'Tài khoản hoặc mật khẩu không đúng')
-  if (account.user.hasTwoFactor) requireAuthenticatorCode(code)
+  requireSecondFactor(account, code)
   return startSession(account)
 }
 
@@ -163,10 +169,11 @@ function register({ body }: MockRequest): User {
 
 function changePassword({ body }: MockRequest): null {
   const account = requireAccount()
-  const { currentPassword, newPassword } = body as ChangePasswordInput
+  const { currentPassword, newPassword, code } = body as ChangePasswordInput
   if (currentPassword !== account.password) {
     throw new MockError(422, 'Mật khẩu hiện tại không đúng', { currentPassword: 'Mật khẩu hiện tại không đúng' })
   }
+  requireSecondFactor(account, code)
   account.password = newPassword
   // Mật khẩu có thể đã lộ nên khóa cũ cũng không dùng được nữa.
   account.apiKey = createApiKey()
@@ -181,8 +188,9 @@ function updateProfile({ body }: MockRequest): User {
   return user
 }
 
-function renewApiKey(): ApiKey {
+function renewApiKey({ body }: MockRequest): ApiKey {
   const account = requireAccount()
+  requireSecondFactor(account, (body as RenewApiKeyInput).code)
   account.apiKey = createApiKey()
   return { apiKey: account.apiKey }
 }

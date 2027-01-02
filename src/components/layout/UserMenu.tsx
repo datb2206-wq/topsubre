@@ -31,7 +31,7 @@ export function UserMenu({ user }: { user: User }) {
           <Avatar username={user.username} />
           <span className="text-left text-xs leading-none">
             <span className="block max-w-28 truncate py-0.5 font-semibold text-ink-2">{user.username}</span>
-            <span className="mt-1 block whitespace-nowrap text-ink-3">{balance}</span>
+            <span className="mt-1.5 block whitespace-nowrap text-chrome-ink/80">{balance}</span>
           </span>
         </>
       }

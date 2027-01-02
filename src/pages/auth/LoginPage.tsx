@@ -1,8 +1,9 @@
 import { type SubmitEvent, useState } from 'react'
 import { Link, useLocation } from 'react-router'
+import { AuthenticatorCodeField } from '@/components/shared/AuthenticatorCodeField'
 import { Button } from '@/components/ui/Button'
 import { Field } from '@/components/ui/Field'
-import { CodeInput, Input, PasswordInput } from '@/components/ui/Input'
+import { Input, PasswordInput } from '@/components/ui/Input'
 import { paths } from '@/config/paths'
 import { useLogin } from '@/hooks/use-auth'
 import { usePageTitle } from '@/hooks/use-page-title'
@@ -62,11 +63,7 @@ export function LoginPage() {
           />
         )}
       </Field>
-      {needsCode && (
-        <Field label="Mã xác thực" error={codeError}>
-          {(control) => <CodeInput {...control} value={code} onCodeChange={setCode} />}
-        </Field>
-      )}
+      {needsCode && <AuthenticatorCodeField value={code} onChange={setCode} error={codeError} />}
       <RememberRow isChecked={remember} onChange={setRemember} />
       {login.error && !codeError && (
         <p role="alert" className="rounded-md bg-red-500/10 px-4 py-3 text-sm text-red-700 dark:text-red-300">

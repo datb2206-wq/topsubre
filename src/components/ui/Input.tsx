@@ -1,13 +1,13 @@
 import { EyeIcon, EyeSlashIcon } from '@phosphor-icons/react'
 import { type ComponentProps, useState } from 'react'
-import { AUTHENTICATOR_CODE_LENGTH } from '@/lib/account-rules'
 import { cn } from '@/lib/cn'
 
 const controlClass =
   'w-full min-w-0 border border-line bg-surface text-[15px] text-ink transition placeholder:font-normal placeholder:text-ink-3/85 focus:border-primary focus:ring-3 focus:ring-primary/15 focus:outline-none aria-invalid:border-red-500 aria-invalid:focus:ring-red-500/15'
 
 const sizes = {
-  md: 'h-[46px] rounded-md px-4 font-medium',
+  /** Trang đặt --input-x khi cần lề trái phải khác. */
+  md: 'h-[46px] rounded-md px-(--input-x,1rem) font-medium',
   /** Cho bộ lọc và thanh công cụ của danh sách. */
   sm: 'h-[42px] rounded-lg px-3',
 }
@@ -27,7 +27,7 @@ export function ReadOnlyInput({ className, ...props }: ComponentProps<'input'>) 
       readOnly
       spellCheck={false}
       className={cn(
-        'h-[46px] w-full min-w-0 rounded-md border border-line bg-fill px-4 font-mono text-sm text-ink transition',
+        'h-[46px] w-full min-w-0 rounded-md border border-line bg-fill px-3.5 font-mono text-sm text-ink transition',
         'placeholder:font-sans placeholder:text-ink-3 focus:border-primary focus:ring-3 focus:ring-primary/15 focus:outline-none',
         className,
       )}
@@ -42,24 +42,6 @@ export function Textarea({ className, ...props }: ComponentProps<'textarea'>) {
 
 export function Select({ className, controlSize = 'md', ...props }: ComponentProps<'select'> & ControlSize) {
   return <select className={cn(controlClass, sizes[controlSize], 'select-caret cursor-pointer', className)} {...props} />
-}
-
-interface CodeInputProps extends Omit<ComponentProps<'input'>, 'type' | 'onChange' | 'className'> {
-  onCodeChange: (code: string) => void
-}
-
-/** Ô nhập mã của ứng dụng xác thực, chỉ nhận số. */
-export function CodeInput({ onCodeChange, ...props }: CodeInputProps) {
-  return (
-    <Input
-      inputMode="numeric"
-      autoComplete="one-time-code"
-      placeholder="123456"
-      onChange={(event) => onCodeChange(event.target.value.replace(/\D/g, '').slice(0, AUTHENTICATOR_CODE_LENGTH))}
-      className="tracking-[0.3em] tabular-nums"
-      {...props}
-    />
-  )
 }
 
 interface PasswordInputProps extends Omit<ComponentProps<'input'>, 'type' | 'className'> {
