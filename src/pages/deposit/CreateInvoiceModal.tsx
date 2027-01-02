@@ -5,9 +5,9 @@ import { Button } from '@/components/ui/Button'
 import { Modal } from '@/components/ui/Dialog'
 import { Field } from '@/components/ui/Field'
 import { Input } from '@/components/ui/Input'
+import { QuickPicks } from '@/components/ui/QuickPicks'
 import { paths } from '@/config/paths'
 import { useCreateDeposit } from '@/hooks/use-payments'
-import { cn } from '@/lib/cn'
 import { validateDepositAmount } from '@/lib/deposit-rules'
 import { formatMoney, formatNumber } from '@/lib/format'
 import type { DepositMethod } from '@/types'
@@ -75,27 +75,16 @@ export function CreateInvoiceModal({ method, isOpen, onClose }: CreateInvoiceMod
             />
           )}
         </Field>
-        <div className="mt-4 grid grid-cols-3 gap-2">
-          {QUICK_AMOUNTS.map((value) => (
-            <button
-              key={value}
-              type="button"
-              aria-pressed={amount === value}
-              onClick={() => {
-                setAmount(value)
-                createDeposit.reset()
-              }}
-              className={cn(
-                'h-10 cursor-pointer rounded-lg border text-[13px] font-semibold tabular-nums transition-colors',
-                amount === value
-                  ? 'border-strong bg-strong text-white'
-                  : 'border-line bg-surface text-ink-2 hover:border-primary hover:text-primary-ink',
-              )}
-            >
-              {formatNumber(value)}
-            </button>
-          ))}
-        </div>
+        <QuickPicks
+          label="Chọn nhanh số tiền"
+          values={QUICK_AMOUNTS}
+          current={amount}
+          onPick={(value) => {
+            setAmount(value)
+            createDeposit.reset()
+          }}
+          className="mt-4 grid-cols-3"
+        />
       </form>
     </Modal>
   )

@@ -3,6 +3,7 @@ import type { UseMutationResult } from '@tanstack/react-query'
 import { Link } from 'react-router'
 import { DetailList } from '@/components/shared/DetailList'
 import { Money } from '@/components/shared/Money'
+import { SuccessMark } from '@/components/shared/SuccessMark'
 import { Button } from '@/components/ui/Button'
 import { buttonClass } from '@/components/ui/button-styles'
 import { Modal } from '@/components/ui/Dialog'
@@ -42,6 +43,9 @@ export function OrderConfirmModal({ isOpen, onClose, onConfirm, input, server, t
           </>
         }
       >
+        <div className="mb-5 grid place-items-center pt-3">
+          <SuccessMark />
+        </div>
         <DetailList
           items={[
             { label: 'Mã đơn', value: order.code },

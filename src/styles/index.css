@@ -65,6 +65,8 @@
   --card-shadow: 0 4px 20px rgb(0 0 0 / 0.04), 0 2px 6px rgb(0 0 0 / 0.02);
   --card-shadow-hover: 0 8px 30px rgb(0 0 0 / 0.08), 0 4px 10px rgb(0 0 0 / 0.04);
   --card-shadow-plain: 0 1px 2px rgb(0 0 0 / 0.035), 0 6px 20px rgb(0 0 0 / 0.04);
+  /* Vệt sáng lướt trên nền tím nhạt. */
+  --glint-tint: rgb(255 255 255 / 0.9);
 }
 
 .dark {
@@ -90,6 +92,7 @@
   --card-shadow: 0 4px 20px rgb(0 0 0 / 0.25);
   --card-shadow-hover: 0 8px 30px rgb(0 0 0 / 0.4);
   --card-shadow-plain: 0 4px 20px rgb(0 0 0 / 0.25);
+  --glint-tint: rgb(255 255 255 / 0.35);
 }
 
 @theme inline {
@@ -135,17 +138,21 @@
     }
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    *,
-    ::before,
-    ::after {
-      animation-duration: 0.01ms !important;
-      animation-delay: 0ms !important;
-      animation-iteration-count: 1 !important;
-      /* Tắt hẳn, vì thời lượng rất ngắn vẫn làm bố cục nháy một nhịp khi đổi cỡ màn hình. */
-      transition: none !important;
-      scroll-behavior: auto !important;
-    }
+  /* Khách hoặc máy chọn tắt hiệu ứng, xem src/hooks/use-motion.ts. */
+  .no-motion *,
+  .no-motion ::before,
+  .no-motion ::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    /* Tắt hẳn, vì thời lượng rất ngắn vẫn làm bố cục nháy một nhịp khi đổi cỡ màn hình. */
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+
+  /* Để riêng, vì trình duyệt không biết ::details-content sẽ bỏ cả khối có nó. */
+  .no-motion ::details-content {
+    transition: none !important;
   }
 }
 
@@ -246,12 +253,104 @@ html:has(dialog[open]) {
   --dialog-from: translateX(-100%);
 }
 
+/* ---------- Mục mở ra gập vào (thẻ details) ---------- */
+
+/* Mở từ từ. Trình duyệt chưa hỗ trợ thì mở ngay. */
+@utility smooth-details {
+  interpolate-size: allow-keywords;
+
+  &::details-content {
+    height: 0;
+    overflow: clip;
+    transition:
+      height 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+      content-visibility 0.3s allow-discrete;
+  }
+
+  &[open]::details-content {
+    height: auto;
+  }
+}
+
 /* ---------- Chuyển động ---------- */
 
+/*
+ * Hiệu ứng lặp lại chỉ đổi transform và opacity, để card đồ họa tự lo và máy yếu vẫn mượt.
+ * Dáng khi không có animation phải là dáng đúng, vì khách có thể tắt hiệu ứng.
+ */
 @theme {
+  /* Chạy một lần khi hiện ra. */
   --animate-rise: rise 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-grow: grow 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-pop: pop 0.45s ease-out;
+  --animate-bump: bump 0.3s ease-out;
+  --animate-burst: burst 1.3s;
   /* Chờ 0,15 giây rồi mới hiện, sau đó chạy chậm dần và không bao giờ chạm mép phải. */
   --animate-page-progress: page-progress 8s cubic-bezier(0.1, 0.7, 0.2, 1) 0.15s both;
+
+  /*
+   * Lặp mãi. Vòng nào cũng dài 9 giây để kết thúc cùng lúc: cứ có một vòng kết thúc là trình duyệt
+   * phải báo cho React, mỗi vòng dài một kiểu thì máy bị gọi dậy liên tục.
+   * Muốn nhanh hơn thì thêm nhịp vào trong keyframes, đừng rút ngắn vòng.
+   */
+  --animate-float: float 9s ease-in-out infinite;
+  --animate-bob: bob 9s ease-in-out infinite;
+  --animate-heartbeat: heartbeat 9s ease-in-out infinite;
+  --animate-wiggle: wiggle 9s ease-in-out infinite;
+  --animate-flip: flip 9s ease-in-out infinite;
+  --animate-turn: turn 9s ease-in-out infinite;
+  --animate-glimmer: glimmer 9s ease-in-out infinite;
+  --animate-twinkle-1: twinkle-1 9s ease-in-out infinite;
+  --animate-twinkle-2: twinkle-2 9s ease-in-out infinite;
+  --animate-twinkle-3: twinkle-3 9s ease-in-out infinite;
+  --animate-ping: ping 9s cubic-bezier(0, 0, 0.2, 1) infinite;
+  --animate-drift: drift 13.5s linear infinite;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+  }
+
+  @keyframes grow {
+    from {
+      transform: scaleX(0);
+    }
+  }
+
+  @keyframes pop {
+    from {
+      transform: scale(0.4);
+    }
+    60% {
+      transform: scale(1.18);
+    }
+  }
+
+  @keyframes bump {
+    from {
+      transform: scale(1.12);
+    }
+  }
+
+  /* Mỗi mảnh bay từ tâm ra (--x, --y), rồi rơi xuống và tan. */
+  @keyframes burst {
+    from {
+      opacity: 1;
+      transform: scale(0);
+      animation-timing-function: cubic-bezier(0.1, 0.8, 0.3, 1);
+    }
+    55% {
+      opacity: 1;
+      transform: translate(var(--x), var(--y)) rotate(140deg);
+      animation-timing-function: ease-in;
+    }
+    to {
+      opacity: 0;
+      transform: translate(var(--x), calc(var(--y) + 24px)) rotate(220deg);
+    }
+  }
 
   @keyframes page-progress {
     from {
@@ -262,10 +361,293 @@ html:has(dialog[open]) {
     }
   }
 
-  @keyframes rise {
-    from {
-      opacity: 0;
-      transform: translateY(14px);
+  /* Trôi lên xuống, 2 nhịp mỗi vòng. */
+  @keyframes float {
+    0%,
+    50%,
+    to {
+      transform: none;
+    }
+    25%,
+    75% {
+      transform: translateY(var(--float, -6%)) rotate(var(--sway, 0deg));
     }
   }
+
+  /* Nhún nhẹ, 3 nhịp mỗi vòng. */
+  @keyframes bob {
+    0%,
+    33%,
+    67%,
+    to {
+      transform: none;
+    }
+    17%,
+    50%,
+    83% {
+      transform: translateY(-3%) rotate(-1.2deg);
+    }
+  }
+
+  /* Đập hai tiếng liền, 3 lần mỗi vòng. */
+  @keyframes heartbeat {
+    0%,
+    6%,
+    12%,
+    33%,
+    39%,
+    45%,
+    66%,
+    72%,
+    78%,
+    to {
+      transform: none;
+    }
+    3%,
+    36%,
+    69% {
+      transform: scale(1.16);
+    }
+    9%,
+    42%,
+    75% {
+      transform: scale(1.1);
+    }
+  }
+
+  /* Lắc rồi dừng, 2 lần mỗi vòng. */
+  @keyframes wiggle {
+    0%,
+    13%,
+    50%,
+    63%,
+    to {
+      transform: none;
+    }
+    2.5%,
+    52.5% {
+      transform: rotate(var(--wiggle, 14deg));
+    }
+    5%,
+    55% {
+      transform: rotate(calc(var(--wiggle, 14deg) * -0.85));
+    }
+    7.5%,
+    57.5% {
+      transform: rotate(calc(var(--wiggle, 14deg) * 0.6));
+    }
+    10%,
+    60% {
+      transform: rotate(calc(var(--wiggle, 14deg) * -0.35));
+    }
+  }
+
+  /* Lật như đồng xu, 2 lần mỗi vòng. */
+  @keyframes flip {
+    0%,
+    30% {
+      transform: perspective(300px) rotateY(0deg);
+    }
+    44%,
+    80% {
+      transform: perspective(300px) rotateY(360deg);
+    }
+    94%,
+    to {
+      transform: perspective(300px) rotateY(720deg);
+    }
+  }
+
+  /* Xoay nửa vòng, nghỉ, rồi xoay nốt. */
+  @keyframes turn {
+    0%,
+    35% {
+      transform: rotate(0deg);
+    }
+    50%,
+    85% {
+      transform: rotate(180deg);
+    }
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  /* Sao luôn có mặt, chỉ sáng lên tối đi. */
+  @keyframes glimmer {
+    0%,
+    25%,
+    50%,
+    75%,
+    to {
+      opacity: 1;
+      transform: none;
+    }
+    12%,
+    37%,
+    62%,
+    87% {
+      opacity: 0.35;
+      transform: scale(0.72);
+    }
+  }
+
+  /* Sao hiện ra rồi tắt, 3 lần mỗi vòng. Ba bản lệch nhau để các sao không cùng sáng một lúc. */
+  @keyframes twinkle-1 {
+    0%,
+    18%,
+    35%,
+    51%,
+    69%,
+    85%,
+    to {
+      opacity: 0;
+      transform: scale(0.2) rotate(-40deg);
+    }
+    10%,
+    43%,
+    77% {
+      opacity: 1;
+      transform: scale(1) rotate(10deg);
+    }
+  }
+
+  @keyframes twinkle-2 {
+    0%,
+    13%,
+    29%,
+    48%,
+    64%,
+    84%,
+    to {
+      opacity: 0;
+      transform: scale(0.2) rotate(-40deg);
+    }
+    21%,
+    56%,
+    92% {
+      opacity: 1;
+      transform: scale(1) rotate(10deg);
+    }
+  }
+
+  @keyframes twinkle-3 {
+    8%,
+    25%,
+    41%,
+    59%,
+    75%,
+    92% {
+      opacity: 0;
+      transform: scale(0.2) rotate(-40deg);
+    }
+    0%,
+    33%,
+    67%,
+    to {
+      opacity: 1;
+      transform: scale(1) rotate(10deg);
+    }
+  }
+
+  /* Vòng sáng lan ra từ chấm trạng thái, 4 lần mỗi vòng. Đặt kèm opacity-0. */
+  @keyframes ping {
+    0%,
+    25%,
+    50%,
+    75% {
+      opacity: 0.8;
+      transform: none;
+    }
+    19%,
+    44%,
+    69%,
+    94%,
+    to {
+      opacity: 0;
+      transform: scale(2.4);
+      animation-timing-function: step-end;
+    }
+  }
+
+  /* Đốm sáng chập chờn bay lên, lệch ngang --x. */
+  @keyframes drift {
+    from {
+      opacity: 0;
+      transform: none;
+    }
+    15%,
+    55% {
+      opacity: 1;
+    }
+    35%,
+    75% {
+      opacity: 0.35;
+    }
+    to {
+      opacity: 0;
+      transform: translate(var(--x), -50vh);
+    }
+  }
+
+  /* Vệt sáng của class shine bên dưới. step-end: lướt xong thì nằm chờ bên phải, tới nhịp sau mới nhảy về bên trái. */
+  @keyframes shine {
+    0%,
+    50% {
+      transform: translateX(-100%);
+    }
+    13%,
+    63%,
+    to {
+      transform: translateX(100%);
+      animation-timing-function: step-end;
+    }
+  }
+
+  @keyframes shine-often {
+    0%,
+    25%,
+    50%,
+    75% {
+      transform: translateX(-100%);
+    }
+    9%,
+    34%,
+    59%,
+    84%,
+    to {
+      transform: translateX(100%);
+      animation-timing-function: step-end;
+    }
+  }
+}
+
+/*
+ * Vệt sáng lướt ngang qua, 2 lần mỗi vòng. Đặt kèm `relative overflow-hidden` trên cùng phần tử.
+ * --glint: màu vệt sáng, nền nhạt thì cần màu đậm hơn mới thấy.
+ * --shine-width: nửa bề rộng vệt sáng, khung rộng thì giảm bớt.
+ * --shine-motion: đặt thành shine-often để lướt 4 lần mỗi vòng.
+ */
+@utility shine {
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      105deg,
+      transparent calc(50% - var(--shine-width, 20%)),
+      var(--glint, rgb(255 255 255 / 0.5)),
+      transparent calc(50% + var(--shine-width, 20%))
+    );
+    transform: translateX(-100%);
+    animation: var(--shine-motion, shine) 9s ease-in-out var(--shine-delay, 0s) infinite;
+  }
+}
+
+/* Đổi sáng tối: màu mới lan ra thành vòng tròn, xem src/hooks/use-theme.ts. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
 }

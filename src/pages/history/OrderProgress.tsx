@@ -22,7 +22,14 @@ export function OrderProgressBar({ order, className }: { order: Order; className
       aria-valuemax={100}
       className={cn('h-[5px] overflow-hidden rounded-full bg-ink-3/15', className)}
     >
-      <div className={cn('h-full rounded-full', colors[order.status].bar)} style={{ width: `${percent}%` }} />
+      <div
+        className={cn(
+          'h-full origin-left animate-grow rounded-full transition-[width] duration-700',
+          colors[order.status].bar,
+          order.status === 'running' && 'relative shine overflow-hidden [--glint:rgb(255_255_255/0.85)] [--shine-motion:shine-often]',
+        )}
+        style={{ width: `${percent}%` }}
+      />
     </div>
   )
 }

@@ -103,7 +103,7 @@ export function RegisterPage() {
           {register.error.message}
         </p>
       )}
-      <Button type="submit" size="lg" block isLoading={register.isPending} className="mt-2">
+      <Button type="submit" size="lg" block isLoading={register.isPending} className="relative mt-2 shine overflow-hidden">
         Đăng ký
       </Button>
       <p className="pt-2 pb-4 text-center text-base">

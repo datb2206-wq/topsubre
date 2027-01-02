@@ -31,7 +31,7 @@ export function BottomNav() {
                 {isActive && (
                   <span aria-hidden className="absolute top-0 h-[3px] w-8 rounded-b-full bg-linear-to-r from-accent to-primary" />
                 )}
-                <ItemIcon size={23} weight={isActive ? 'fill' : 'regular'} aria-hidden />
+                <ItemIcon size={23} weight={isActive ? 'fill' : 'regular'} aria-hidden className={cn(isActive && 'animate-pop')} />
                 {label}
               </NavLink>
             </li>

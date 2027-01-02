@@ -57,12 +57,13 @@ interface ModalProps {
   onClose: () => void
   title: string
   icon?: Icon
+  iconClassName?: string
   size?: keyof typeof modalWidths
   footer?: ReactNode
   children: ReactNode
 }
 
-export function Modal({ isOpen, onClose, title, icon: TitleIcon, size = 'md', footer, children }: ModalProps) {
+export function Modal({ isOpen, onClose, title, icon: TitleIcon, iconClassName, size = 'md', footer, children }: ModalProps) {
   const titleId = useId()
   return (
     <Dialog
@@ -75,7 +76,7 @@ export function Modal({ isOpen, onClose, title, icon: TitleIcon, size = 'md', fo
       <div tabIndex={-1} className="flex max-h-[85dvh] flex-col outline-none">
         <header className="flex items-center justify-between gap-3 border-b border-primary/10 bg-primary/20 p-5">
           <h2 id={titleId} className="flex items-center gap-2 text-lg font-semibold text-ink">
-            {TitleIcon && <TitleIcon size={24} weight="duotone" aria-hidden className="shrink-0 text-primary" />}
+            {TitleIcon && <TitleIcon size={24} weight="duotone" aria-hidden className={cn('shrink-0 text-primary', iconClassName)} />}
             {title}
           </h2>
           <button

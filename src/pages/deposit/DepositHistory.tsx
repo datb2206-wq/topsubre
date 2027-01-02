@@ -28,6 +28,7 @@ function renderRow(deposit: Deposit): RowContent {
   return {
     icon: status.icon,
     tone: status.tone,
+    isLive: status.isLive,
     title: deposit.method.name,
     meta: (
       <MetaLine>

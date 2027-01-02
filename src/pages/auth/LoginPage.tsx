@@ -70,7 +70,7 @@ export function LoginPage() {
           {login.error.message}
         </p>
       )}
-      <Button type="submit" size="lg" block isLoading={login.isPending} className="mt-2">
+      <Button type="submit" size="lg" block isLoading={login.isPending} className="relative mt-2 shine overflow-hidden">
         Đăng nhập
       </Button>
       {IS_MOCK && (

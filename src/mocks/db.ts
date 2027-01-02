@@ -294,6 +294,27 @@ export function insertOrder(account: Account, input: Omit<Order, 'id' | 'code' |
   return order
 }
 
+/** Một đơn chạy từ đầu tới cuối mất chừng này, để bản dùng thử thấy được tiến độ nhích lên. */
+const ORDER_RUN_MS = 30 * MINUTE
+
+/** Mốc bắt đầu tính tiến độ của từng đơn, theo id đơn. */
+const runStarts = new Map<number, { at: number; delivered: number }>()
+
+/** Cho các đơn đang chạy tăng dần theo thời gian, đủ số lượng thì hoàn thành. Đơn mắt livestream chạy theo giờ nên giữ nguyên. */
+export function advanceOrders(account: Account) {
+  const now = Date.now()
+  for (const order of account.orders) {
+    if (order.status !== 'running' || order.minutes !== null) continue
+    const start = runStarts.get(order.id) ?? { at: now, delivered: order.delivered }
+    runStarts.set(order.id, start)
+    const delivered = Math.min(order.quantity, start.delivered + Math.floor((order.quantity * (now - start.at)) / ORDER_RUN_MS))
+    if (delivered === order.delivered) continue
+    order.delivered = delivered
+    order.updatedAt = new Date(now).toISOString()
+    if (delivered === order.quantity) order.status = 'completed'
+  }
+}
+
 /** Giờ mà tiền giả lập sẽ vào, theo id hóa đơn. Hóa đơn có sẵn trong dữ liệu mẫu thì không tự hoàn tất. */
 const autoPayAt = new Map<number, number>()
 

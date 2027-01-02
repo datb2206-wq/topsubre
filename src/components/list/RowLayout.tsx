@@ -7,6 +7,7 @@ import { ToneIcon } from './ToneIcon'
 export interface RowContent {
   icon: Icon
   tone: Tone
+  isLive?: boolean
   title: ReactNode
   /** Các mẩu thông tin ở dòng dưới, dùng MetaLine. */
   meta: ReactNode
@@ -48,10 +49,10 @@ export function MetaLine({ isSingleLine = false, children }: MetaLineProps) {
  * Bố cục chung của một dòng trong danh sách. `children` là phần cuối dòng, thường là nút mở chi tiết.
  * Phần tử cha phải có class @container/rows để dòng tự đổi bố cục theo bề rộng của khung.
  */
-export function RowLayout({ icon, tone, title, meta, side, children }: RowContent & { children?: ReactNode }) {
+export function RowLayout({ icon, tone, isLive, title, meta, side, children }: RowContent & { children?: ReactNode }) {
   return (
     <div className="flex items-start gap-3 px-4 py-4 @4xl/rows:min-h-20 @4xl/rows:items-center @4xl/rows:gap-5 @4xl/rows:px-5 @4xl/rows:py-3">
-      <ToneIcon icon={icon} tone={tone} />
+      <ToneIcon icon={icon} tone={tone} isLive={isLive} />
       <div className="min-w-0 flex-1 @4xl/rows:flex @4xl/rows:items-center">
         <div className="min-w-0 @4xl/rows:flex-2">
           <div className="text-[15px] leading-[22px] font-semibold text-ink">{title}</div>

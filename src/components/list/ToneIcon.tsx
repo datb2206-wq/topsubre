@@ -11,11 +11,18 @@ const tones: Record<Tone, string> = {
   neutral: 'bg-ink-3/14 text-ink-3',
 }
 
+interface ToneIconProps {
+  icon: Icon
+  tone: Tone
+  /** Icon tự xoay, dành cho việc đang diễn ra. */
+  isLive?: boolean
+}
+
 /** Icon trong vòng tròn màu ở đầu mỗi dòng. */
-export function ToneIcon({ icon: RowIcon, tone }: { icon: Icon; tone: Tone }) {
+export function ToneIcon({ icon: RowIcon, tone, isLive = false }: ToneIconProps) {
   return (
     <span aria-hidden className={cn('grid size-[42px] shrink-0 place-items-center rounded-full', tones[tone])}>
-      <RowIcon size={18} />
+      <RowIcon size={18} className={cn(isLive && 'animate-turn')} />
     </span>
   )
 }

@@ -2,6 +2,7 @@ import { ArrowCircleDownIcon, CalendarBlankIcon, type Icon, PlusCircleIcon, Shop
 import { Link } from 'react-router'
 import { Avatar } from '@/components/shared/Avatar'
 import { Money } from '@/components/shared/Money'
+import { pingClass } from '@/components/ui/Badge'
 import { buttonClass } from '@/components/ui/button-styles'
 import { paddedCardClass } from '@/components/ui/card-styles'
 import { userStatusLabels } from '@/config/labels'
@@ -40,7 +41,7 @@ export function AccountSummary({ user }: { user: User }) {
                 isActive ? 'bg-primary/12 text-green-700 dark:text-green-400' : 'bg-red-500/10 text-red-700 dark:text-red-300',
               )}
             >
-              <span aria-hidden className="size-2 rounded-full bg-current" />
+              <span aria-hidden className={cn('size-2 rounded-full bg-current', isActive && pingClass)} />
               {label}
             </span>
             <time
@@ -53,7 +54,7 @@ export function AccountSummary({ user }: { user: User }) {
             </time>
           </div>
         </div>
-        <Link to={paths.deposit} className={buttonClass({ variant: 'strong', size: 'form', className: 'max-sm:w-full' })}>
+        <Link to={paths.deposit} className={buttonClass({ variant: 'strong', size: 'form', className: 'relative shine overflow-hidden max-sm:w-full' })}>
           <PlusCircleIcon size={16} weight="bold" aria-hidden />
           Nạp tiền
         </Link>

@@ -7,10 +7,20 @@
     <meta name="description" content="Đặt dịch vụ tăng tương tác Facebook, TikTok, Instagram, YouTube, Telegram với bảng giá rõ ràng." />
     <title>SubPanel - Dịch vụ tăng tương tác mạng xã hội</title>
     <script>
-      // Đặt chế độ tối trước khi vẽ trang để không bị nháy màu.
-      try {
-        if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('dark')
-      } catch {}
+      // Đặt giao diện tối và chế độ không chuyển động trước khi vẽ trang để không bị nháy.
+      {
+        const read = (key) => {
+          try {
+            return localStorage.getItem(key)
+          } catch {
+            return null
+          }
+        }
+        const systemMotion = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'off' : 'on'
+        const { classList } = document.documentElement
+        classList.toggle('dark', read('theme') === 'dark')
+        classList.toggle('no-motion', (read('motion') ?? systemMotion) === 'off')
+      }
     </script>
   </head>
   <body>

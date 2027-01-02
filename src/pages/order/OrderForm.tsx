@@ -5,9 +5,11 @@ import { Button } from '@/components/ui/Button'
 import { buttonClass } from '@/components/ui/button-styles'
 import { Field } from '@/components/ui/Field'
 import { Input, Select, Textarea } from '@/components/ui/Input'
+import { QuickPicks } from '@/components/ui/QuickPicks'
 import { paths } from '@/config/paths'
 import { useAuth } from '@/hooks/use-auth'
 import { useCreateOrder } from '@/hooks/use-orders'
+import { cn } from '@/lib/cn'
 import { formatNumber } from '@/lib/format'
 import { LIVESTREAM_MINUTES, parseComments, validateLink, validateQuantity } from '@/lib/order-rules'
 import { calcOrderTotal } from '@/lib/pricing'
@@ -21,6 +23,8 @@ const DEFAULT_QUANTITY = 100
 const DEFAULT_MINUTES = 60
 const NOTE_MAX_LENGTH = 300
 const QUANTITY_MAX_DIGITS = 10
+/** Chỉ hiện những mức nằm trong giới hạn của server. */
+const QUICK_QUANTITIES = [100, 500, 1000, 5000, 10_000]
 
 interface OrderFormProps {
   category: ServiceCategory
@@ -137,15 +141,24 @@ export function OrderForm({ category, servers, server, onServerChange }: OrderFo
         ) : (
           <Field label={isLivestream ? 'Số mắt' : 'Số lượng'} error={shownQuantityError} hint={rangeHint}>
             {(control) => (
-              <Input
-                {...control}
-                name="quantity"
-                inputMode="numeric"
-                maxLength={QUANTITY_MAX_DIGITS}
-                value={quantityText ?? String(suggestedQuantity)}
-                onChange={(event) => setQuantityText(event.target.value.replace(/\D/g, ''))}
-                autoComplete="off"
-              />
+              <>
+                <Input
+                  {...control}
+                  name="quantity"
+                  inputMode="numeric"
+                  maxLength={QUANTITY_MAX_DIGITS}
+                  value={quantityText ?? String(suggestedQuantity)}
+                  onChange={(event) => setQuantityText(event.target.value.replace(/\D/g, ''))}
+                  autoComplete="off"
+                />
+                <QuickPicks
+                  label="Chọn nhanh số lượng"
+                  values={QUICK_QUANTITIES.filter((value) => value >= server.min && value <= server.max)}
+                  current={quantity}
+                  onPick={(value) => setQuantityText(String(value))}
+                  className="mt-2.5 grid-cols-3 sm:grid-cols-5"
+                />
+              </>
             )}
           </Field>
         )}
@@ -188,7 +201,7 @@ export function OrderForm({ category, servers, server, onServerChange }: OrderFo
         )}
 
         {user ? (
-          <Button type="submit" size="lg" block disabled={missingAmount > 0}>
+          <Button type="submit" size="lg" block disabled={missingAmount > 0} className={cn(missingAmount === 0 && 'relative shine overflow-hidden')}>
             Tạo đơn hàng
           </Button>
         ) : (

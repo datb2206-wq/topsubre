@@ -65,6 +65,8 @@ export function OrderHistory({ categoryId }: { categoryId?: number }) {
     ids: list.get('id').trim() || undefined,
   }
   const query = useOrders(orderQuery)
+  // Tiến độ tự cập nhật, nên đơn đã chọn mà đang có trên trang thì lấy bản mới nhất.
+  const selectedOrders = [...selected.values()].map((order) => query.data?.items.find(({ id }) => id === order.id) ?? order)
 
   const categoryOptions = (platforms ?? []).flatMap((platform) =>
     platform.categories.map((category) => ({ value: String(category.id), label: `${platform.name} - ${category.name}` })),
@@ -92,6 +94,7 @@ export function OrderHistory({ categoryId }: { categoryId?: number }) {
   const renderRow = (order: Order): RowContent => ({
     icon: orderStatusLabels[order.status].icon,
     tone: orderStatusLabels[order.status].tone,
+    isLive: orderStatusLabels[order.status].isLive,
     title: (
       <span className="flex flex-wrap items-center gap-x-[7px]">
         {checkbox(order)}
@@ -210,11 +213,11 @@ export function OrderHistory({ categoryId }: { categoryId?: number }) {
         getLabel={(order) => `đơn #${order.id}`}
         columns={columns}
         summary={
-          selected.size > 0 && (
+          selectedOrders.length > 0 && (
             <SelectionBar
-              orders={[...selected.values()]}
+              orders={selectedOrders}
               onSelectPage={() => setSelected(new Map([...selected, ...(query.data?.items ?? []).map((order) => [order.id, order] as const)]))}
-              onExport={() => excel.mutate(() => Promise.resolve([...selected.values()]))}
+              onExport={() => excel.mutate(() => Promise.resolve(selectedOrders))}
               onClear={() => setSelected(new Map())}
             />
           )

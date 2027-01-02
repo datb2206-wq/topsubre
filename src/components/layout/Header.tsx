@@ -51,7 +51,7 @@ export function Header({ onOpenMenu }: { onOpenMenu: () => void }) {
             <Link to={paths.login} className={buttonClass({ variant: 'outline', size: 'sm' })}>
               Đăng nhập
             </Link>
-            <Link to={paths.register} className={buttonClass({ variant: 'accent', size: 'sm' })}>
+            <Link to={paths.register} className={buttonClass({ variant: 'accent', size: 'sm', className: 'relative shine overflow-hidden' })}>
               Đăng ký
             </Link>
           </div>

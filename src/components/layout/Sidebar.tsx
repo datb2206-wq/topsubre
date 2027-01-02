@@ -12,9 +12,12 @@ import { cn } from '@/lib/cn'
 
 const COLLAPSE_MS = 300
 
+/** Icon nghiêng nhẹ khi rê chuột vào mục menu. */
+const itemIconClass = 'transition-transform duration-300 group-hover/item:scale-115 group-hover/item:-rotate-8'
+
 const itemClass = (isActive: boolean) =>
   cn(
-    'flex w-full cursor-pointer items-center gap-3.5 rounded-md px-5 py-3 text-left text-sm font-medium transition-colors',
+    'group/item flex w-full cursor-pointer items-center gap-3.5 rounded-md px-5 py-3 text-left text-sm font-medium transition-colors',
     isActive ? 'bg-primary/10 text-primary-ink' : 'text-ink-2 hover:bg-primary/6 hover:text-primary-ink',
   )
 
@@ -119,7 +122,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
             children ? (
               <SidebarGroup
                 key={to}
-                icon={<ItemIcon size={20} aria-hidden />}
+                icon={<ItemIcon size={20} aria-hidden className={itemIconClass} />}
                 label={label}
                 links={children}
                 hasCaret={false}
@@ -129,7 +132,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
               <li key={to}>
                 {/* Trang con vẫn làm sáng mục cha, trừ trang tạo đơn vì đã có nhóm nền tảng bên dưới. */}
                 <NavLink end={to === paths.services} to={to} onClick={onNavigate} className={({ isActive }) => itemClass(isActive)}>
-                  <ItemIcon size={20} aria-hidden />
+                  <ItemIcon size={20} aria-hidden className={itemIconClass} />
                   {label}
                 </NavLink>
               </li>
@@ -143,7 +146,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
               <SidebarGroup
                 key={platform.id}
                 icon={
-                  <span className="grid size-[25px] place-items-center">
+                  <span className={cn('grid size-[25px] place-items-center', itemIconClass)}>
                     <PlatformIcon slug={platform.slug} size={21} />
                   </span>
                 }

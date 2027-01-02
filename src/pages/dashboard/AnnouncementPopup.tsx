@@ -30,6 +30,7 @@ export function AnnouncementPopup() {
       onClose={() => dismiss(popup.id)}
       title="Thông báo"
       icon={BellRingingIcon}
+      iconClassName="origin-top animate-wiggle"
       footer={
         <Button pill size="popup" onClick={() => dismiss(popup.id)}>
           Đã hiểu

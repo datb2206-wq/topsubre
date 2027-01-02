@@ -22,6 +22,10 @@ const dots: Record<Tone, string> = {
   neutral: 'bg-ink-3',
 }
 
+/** Vòng sáng lan ra từ chấm tròn. */
+export const pingClass =
+  'relative before:absolute before:inset-0 before:animate-ping before:rounded-full before:bg-inherit before:opacity-0'
+
 const sizes = {
   sm: 'h-[23px] px-2.5 text-xs',
   md: 'h-7 px-2.5 text-[13px]',
@@ -32,12 +36,14 @@ interface BadgeProps {
   size?: keyof typeof sizes
   /** Chấm tròn phía trước, dùng cho trạng thái. */
   hasDot?: boolean
+  /** Chấm tròn nhấp nháy. */
+  isLive?: boolean
   icon?: Icon
   className?: string
   children: ReactNode
 }
 
-export function Badge({ tone = 'primary', size = 'sm', hasDot = false, icon: BadgeIcon, className, children }: BadgeProps) {
+export function Badge({ tone = 'primary', size = 'sm', hasDot = false, isLive = false, icon: BadgeIcon, className, children }: BadgeProps) {
   return (
     <span
       className={cn(
@@ -47,7 +53,7 @@ export function Badge({ tone = 'primary', size = 'sm', hasDot = false, icon: Bad
         className,
       )}
     >
-      {hasDot && <span aria-hidden className={cn('size-1.5 rounded-full', dots[tone])} />}
+      {hasDot && <span aria-hidden className={cn('size-1.5 rounded-full', dots[tone], isLive && pingClass)} />}
       {BadgeIcon && <BadgeIcon size={14} weight="bold" aria-hidden />}
       {children}
     </span>
@@ -65,7 +71,7 @@ export function OnOffBadge({ isOn, children }: { isOn: boolean; children: ReactN
 
 export function StatusBadge({ status }: { status: StatusLabel }) {
   return (
-    <Badge tone={status.tone} hasDot>
+    <Badge tone={status.tone} hasDot isLive={status.isLive}>
       {status.label}
     </Badge>
   )

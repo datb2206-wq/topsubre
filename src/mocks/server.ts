@@ -42,6 +42,7 @@ import { depositMethods, depositNotes } from './data/payments'
 import {
   type Account,
   accounts,
+  advanceOrders,
   announcements,
   categories,
   createAccount,
@@ -96,6 +97,7 @@ function requireAccount(): Account {
   // Tài khoản mới đăng ký mất khi tải lại trang, lúc đó quay về tài khoản mẫu.
   const account = accounts.find((item) => String(item.user.id) === userId) ?? demoAccount
   settleDeposits(account)
+  advanceOrders(account)
   return account
 }
 

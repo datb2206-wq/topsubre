@@ -2,6 +2,7 @@ import { SquaresFourIcon } from '@phosphor-icons/react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { PlatformIcon } from '@/components/shared/PlatformIcon'
+import { Sparkles, type Star } from '@/components/shared/Sparkles'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Modal } from '@/components/ui/Dialog'
@@ -10,6 +11,13 @@ import { ErrorState } from '@/components/ui/States'
 import { paths } from '@/config/paths'
 import { useCatalog } from '@/hooks/use-catalog'
 import type { CatalogPlatform } from '@/types'
+
+/** Hiện quanh icon khi rê chuột vào một nền tảng. */
+const hoverStars: Star[] = [
+  { x: 24, y: 20, size: 24 },
+  { x: 78, y: 17, size: 28, className: 'text-primary' },
+  { x: 75, y: 52, size: 20 },
+]
 
 export function PlatformGrid() {
   const { data: platforms, isError, refetch } = useCatalog()
@@ -38,7 +46,7 @@ export function PlatformGrid() {
                     setIsOpen(true)
                   }}
                   style={{ animationDelay: `${index * 40}ms` }}
-                  className="group animate-rise cursor-pointer rounded-2xl border border-line/50 bg-linear-to-br from-surface to-surface-2 px-2 py-4 text-center transition duration-300 hover:border-primary/40 hover:shadow-xl hover:shadow-primary/10"
+                  className="group relative animate-rise cursor-pointer rounded-2xl border border-line/50 bg-linear-to-br from-surface to-surface-2 px-2 py-4 text-center transition duration-300 hover:border-primary/40 hover:shadow-xl hover:shadow-primary/10"
                 >
                   <span className="mx-auto mb-3 grid size-14 place-items-center transition-transform duration-300 group-hover:scale-125 group-hover:rotate-6">
                     <PlatformIcon slug={platform.slug} size={24} />
@@ -47,6 +55,7 @@ export function PlatformGrid() {
                     {platform.name}
                   </span>
                   <span className="block text-xs text-ink-3">{platform.categories.length} dịch vụ</span>
+                  <Sparkles isOnHover stars={hoverStars} />
                 </button>
               ))
             : Array.from({ length: 10 }, (_, index) => <Skeleton key={index} className="h-[142px] rounded-2xl" />)}

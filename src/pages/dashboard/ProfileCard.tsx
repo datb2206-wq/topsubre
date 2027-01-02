@@ -11,6 +11,7 @@ import {
 } from '@phosphor-icons/react'
 import { Link } from 'react-router'
 import { Avatar } from '@/components/shared/Avatar'
+import { Sparkles, type Star } from '@/components/shared/Sparkles'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { roleLabels } from '@/config/labels'
 import { paths } from '@/config/paths'
@@ -36,6 +37,14 @@ const tiles: OrderTile[] = [
   { key: 'refunded', label: 'Đơn hoàn tiền', icon: ArrowCounterClockwiseIcon, color: '#71717a', to: paths.accountHistory },
 ]
 
+/** Rải quanh ảnh đại diện. */
+const stars: Star[] = [
+  { x: 22, y: 7, size: 28 },
+  { x: 31, y: 21, size: 20, className: 'text-primary' },
+  { x: 78, y: 5, size: 22, className: 'text-primary' },
+  { x: 71, y: 18, size: 30 },
+]
+
 /** Thẻ hồ sơ ở cột phải trang chủ, kèm số đơn theo từng trạng thái. */
 export function ProfileCard() {
   const { user } = useAuth()
@@ -45,10 +54,11 @@ export function ProfileCard() {
   return (
     <section aria-label="Hồ sơ" className="soft-card relative overflow-hidden p-4 pt-5 text-center">
       <div aria-hidden className="absolute inset-x-0 top-0 h-52 bg-linear-to-b from-green-500/12 to-transparent" />
+      <Sparkles stars={stars} />
       <div className="relative">
         <Avatar username={user.username} size={80} className="mx-auto rounded-2xl bg-[#22c55e] text-white shadow-lg shadow-black/10" />
         <h2 className="mt-5 truncate text-lg leading-6 font-bold text-ink">{user.username}</h2>
-        <p className="mx-auto mt-2 flex h-6 w-fit items-center gap-1.5 rounded-full bg-primary/12 px-3 text-xs text-primary-ink">
+        <p className="relative mx-auto mt-2 flex h-6 w-fit shine items-center gap-1.5 overflow-hidden rounded-full bg-primary/12 px-3 text-xs text-primary-ink [--glint:var(--glint-tint)]">
           <CrownSimpleIcon size={14} weight="fill" aria-hidden />
           {roleLabels[user.role]}
         </p>

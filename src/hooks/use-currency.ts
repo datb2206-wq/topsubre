@@ -1,22 +1,16 @@
 import { useSyncExternalStore } from 'react'
+import { createEmitter } from '@/lib/emitter'
 import type { Currency } from '@/lib/format'
 import { storage } from '@/lib/storage'
 
 const STORAGE_KEY = 'currency'
-const listeners = new Set<() => void>()
+const { subscribe, emit } = createEmitter()
 let current: Currency = storage.get(STORAGE_KEY) === 'USD' ? 'USD' : 'VND'
-
-function subscribe(listener: () => void) {
-  listeners.add(listener)
-  return () => {
-    listeners.delete(listener)
-  }
-}
 
 function setCurrency(currency: Currency) {
   current = currency
   storage.set(STORAGE_KEY, currency)
-  for (const listener of listeners) listener()
+  emit()
 }
 
 /** Loại tiền khách chọn để xem giá, nhớ cho lần mở sau. */

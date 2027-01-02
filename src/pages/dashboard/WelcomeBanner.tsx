@@ -1,7 +1,7 @@
-import heroImage from '@/assets/hero.webp'
 import { site } from '@/config/site'
 import { useAuth } from '@/hooks/use-auth'
 import { cn } from '@/lib/cn'
+import { HeroArt } from './HeroArt'
 
 export function WelcomeBanner() {
   const { user, isPending } = useAuth()
@@ -25,12 +25,12 @@ export function WelcomeBanner() {
           href={site.groupUrl}
           target="_blank"
           rel="noreferrer"
-          className="mt-auto inline-flex h-[42px] items-center rounded-full bg-primary px-5 text-base font-semibold tracking-wide whitespace-nowrap text-white transition-colors duration-300 hover:bg-primary-hover max-[359px]:text-sm"
+          className="relative mt-auto inline-flex h-[42px] shine items-center overflow-hidden rounded-full bg-primary px-5 text-base font-semibold tracking-wide whitespace-nowrap text-white transition-colors duration-300 hover:bg-primary-hover max-[359px]:text-sm"
         >
           Tham gia nhóm thông báo
         </a>
       </div>
-      <img src={heroImage} alt="" width={1020} height={715} className="h-auto w-full max-md:mx-auto max-md:mt-4 max-md:max-w-96 md:col-span-2" />
+      <HeroArt className="w-full self-start max-md:mx-auto max-md:mt-4 max-md:max-w-96 md:col-span-2" />
     </section>
   )
 }

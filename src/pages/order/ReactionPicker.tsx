@@ -27,7 +27,9 @@ export function ReactionPicker({ value, onChange }: { value: Reaction; onChange:
               aria-label={reactionLabels[reaction]}
               className="sr-only"
             />
-            <ReactionIcon reaction={reaction} size={36} />
+            <span className={cn(reaction === value && 'animate-pop')}>
+              <ReactionIcon reaction={reaction} size={36} />
+            </span>
           </label>
         ))}
       </div>

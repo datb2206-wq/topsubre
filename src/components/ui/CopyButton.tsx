@@ -90,7 +90,7 @@ export function CopyButton({ value, label, look = 'soft', hasText = false, class
         className,
       )}
     >
-      <StateIcon size={iconSize} weight={iconWeight} aria-hidden />
+      <StateIcon size={iconSize} weight={iconWeight} aria-hidden className={cn(isCopied && 'animate-pop')} />
       {hasText && <span>{isCopied ? 'Đã chép' : 'Sao chép'}</span>}
     </button>
   )

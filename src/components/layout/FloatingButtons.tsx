@@ -2,13 +2,13 @@ import { CaretUpIcon, MoonIcon, SunIcon } from '@phosphor-icons/react'
 import { useEffect, useState } from 'react'
 import { useTheme } from '@/hooks/use-theme'
 import { cn } from '@/lib/cn'
+import { isMotionOn } from '@/lib/motion'
 
 /** Cuộn quá mức này thì hiện nút lên đầu trang. */
 const SCROLL_THRESHOLD = 100
 
 function scrollToTop() {
-  const isMotionReduced = matchMedia('(prefers-reduced-motion: reduce)').matches
-  window.scrollTo({ top: 0, behavior: isMotionReduced ? 'auto' : 'smooth' })
+  window.scrollTo({ top: 0, behavior: isMotionOn() ? 'smooth' : 'auto' })
 }
 
 /** Cụm nút nổi ở góc dưới bên phải: lên đầu trang và đổi giao diện sáng tối. */
@@ -40,11 +40,11 @@ export function FloatingButtons({ className }: { className?: string }) {
       </button>
       <button
         type="button"
-        onClick={toggleTheme}
+        onClick={(event) => toggleTheme(event.currentTarget)}
         aria-label={isDark ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'}
         className="grid size-10 cursor-pointer place-items-center rounded-full bg-primary text-white transition-colors hover:bg-primary-hover"
       >
-        <ThemeIcon size={17} weight="bold" aria-hidden />
+        <ThemeIcon key={String(isDark)} size={17} weight="bold" aria-hidden className="animate-pop" />
       </button>
     </div>
   )

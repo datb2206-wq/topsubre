@@ -1,6 +1,7 @@
-import { CheckCircleIcon, HourglassMediumIcon, type Icon, TimerIcon } from '@phosphor-icons/react'
-import type { ReactNode } from 'react'
+import { HourglassMediumIcon, TimerIcon } from '@phosphor-icons/react'
+import { type ReactNode, useState } from 'react'
 import { Link } from 'react-router'
+import { SuccessMark } from '@/components/shared/SuccessMark'
 import { buttonClass } from '@/components/ui/button-styles'
 import { paths } from '@/config/paths'
 import { site } from '@/config/site'
@@ -12,18 +13,18 @@ import { IS_MOCK } from '@/lib/http'
 import type { DepositInvoice } from '@/types'
 
 interface StatusPanelProps {
-  icon: Icon
-  iconClassName: string
+  /** Biểu tượng 64px phía trên tiêu đề. */
+  mark: ReactNode
   title: string
   children: ReactNode
 }
 
-function StatusPanel({ icon: StatusIcon, iconClassName, title, children }: StatusPanelProps) {
+const markClass = 'grid size-16 place-items-center rounded-full'
+
+function StatusPanel({ mark, title, children }: StatusPanelProps) {
   return (
     <div className="flex flex-col items-center text-center">
-      <span className={cn('grid size-16 place-items-center rounded-full', iconClassName)}>
-        <StatusIcon size={34} weight="duotone" aria-hidden />
-      </span>
+      {mark}
       <h2 className="mt-4 text-lg font-bold text-ink">{title}</h2>
       <div className="mt-2 w-full space-y-4 text-sm leading-relaxed font-normal text-ink-3">{children}</div>
     </div>
@@ -52,10 +53,12 @@ const supportLink = (
 /** Tình trạng hóa đơn: đang chờ tiền, đã cộng tiền hoặc hết hạn. */
 export function InvoiceStatus({ invoice }: { invoice: DepositInvoice }) {
   const { user } = useAuth()
+  // Mở lại hóa đơn cũ thì không tung hoa giấy, chỉ tung khi tiền vào ngay lúc khách đang chờ.
+  const [wasPending] = useState(invoice.status === 'pending')
 
   if (invoice.status === 'success') {
     return (
-      <StatusPanel icon={CheckCircleIcon} iconClassName="bg-emerald-500/13 text-emerald-600 dark:text-emerald-400" title="Nạp tiền thành công">
+      <StatusPanel mark={<SuccessMark isCelebrating={wasPending} />} title="Nạp tiền thành công">
         <p>
           Đã cộng{' '}
           <b className="font-bold text-emerald-700 dark:text-emerald-400">{formatMoney(invoice.amount + invoice.bonus)}</b> vào tài khoản
@@ -75,7 +78,14 @@ export function InvoiceStatus({ invoice }: { invoice: DepositInvoice }) {
 
   if (invoice.status === 'expired') {
     return (
-      <StatusPanel icon={TimerIcon} iconClassName="bg-ink-3/12 text-ink-3" title="Hóa đơn đã hết hạn">
+      <StatusPanel
+        mark={
+          <span aria-hidden className={cn(markClass, 'bg-ink-3/12 text-ink-3')}>
+            <TimerIcon size={34} weight="duotone" />
+          </span>
+        }
+        title="Hóa đơn đã hết hạn"
+      >
         <p>Không chuyển tiền theo hóa đơn này nữa. Nếu bạn đã chuyển rồi, hãy {supportLink} kèm mã hóa đơn.</p>
         <Link to={paths.deposit} className={buttonClass({ variant: 'strong', block: true })}>
           Tạo hóa đơn mới
@@ -85,7 +95,14 @@ export function InvoiceStatus({ invoice }: { invoice: DepositInvoice }) {
   }
 
   return (
-    <StatusPanel icon={HourglassMediumIcon} iconClassName="bg-amber-500/15 text-amber-600 dark:text-amber-400" title="Đang chờ thanh toán">
+    <StatusPanel
+      mark={
+        <span aria-hidden className={cn(markClass, 'bg-amber-500/15 text-amber-600 dark:text-amber-400')}>
+          <HourglassMediumIcon size={34} weight="duotone" className="animate-turn" />
+        </span>
+      }
+      title="Đang chờ thanh toán"
+    >
       <p>Tiền thường vào sau 1 đến 5 phút. Trang này tự cập nhật, bạn không cần tải lại.</p>
       <Countdown until={invoice.expiresAt} />
       {IS_MOCK && (

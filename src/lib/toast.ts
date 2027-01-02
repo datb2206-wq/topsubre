@@ -1,3 +1,5 @@
+import { createEmitter } from './emitter'
+
 export interface ToastItem {
   id: number
   tone: 'success' | 'error'
@@ -6,13 +8,13 @@ export interface ToastItem {
 
 const DURATION = 4000
 
+const { subscribe, emit } = createEmitter()
 let items: ToastItem[] = []
 let nextId = 1
-const listeners = new Set<() => void>()
 
 function update(next: ToastItem[]) {
   items = next
-  for (const listener of listeners) listener()
+  emit()
 }
 
 function dismiss(id: number) {
@@ -31,12 +33,4 @@ export const toast = {
   dismiss,
 }
 
-export const toastStore = {
-  subscribe(listener: () => void) {
-    listeners.add(listener)
-    return () => {
-      listeners.delete(listener)
-    }
-  },
-  getSnapshot: () => items,
-}
+export const toastStore = { subscribe, getSnapshot: () => items }

@@ -52,6 +52,7 @@ export function AnnouncementList() {
     <Card
       title="Thông báo mới"
       icon={BellRingingIcon}
+      iconClassName="origin-top animate-wiggle"
       extra={data && <Badge>{data.length} tin</Badge>}
       bodyClassName="p-3"
     >

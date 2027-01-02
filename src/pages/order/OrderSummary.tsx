@@ -27,7 +27,10 @@ export function OrderSummary({ quantity, rate, minutes, total }: OrderSummaryPro
         <div className="flex items-baseline justify-between gap-4 border-t border-primary/25 pt-2.5">
           <dt className="font-semibold text-ink">Tổng thanh toán</dt>
           <dd aria-live="polite" className="text-lg font-bold text-primary-ink">
-            <Money value={total} />
+            {/* Dựng lại khi tổng tiền đổi, để con số nảy nhẹ cho khách để ý. */}
+            <span key={total} className="inline-block origin-right animate-bump">
+              <Money value={total} />
+            </span>
           </dd>
         </div>
       </dl>

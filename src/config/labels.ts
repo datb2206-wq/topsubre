@@ -17,10 +17,12 @@ export interface StatusLabel {
   label: string
   tone: Tone
   icon: Icon
+  /** Việc đang diễn ra: chấm trạng thái nhấp nháy và icon tự xoay. */
+  isLive?: boolean
 }
 
 export const orderStatusLabels: Record<OrderStatus, StatusLabel> = {
-  running: { label: 'Đang chạy', tone: 'info', icon: ArrowsClockwiseIcon },
+  running: { label: 'Đang chạy', tone: 'info', icon: ArrowsClockwiseIcon, isLive: true },
   completed: { label: 'Hoàn thành', tone: 'success', icon: CheckIcon },
   cancelled: { label: 'Đã hủy', tone: 'neutral', icon: ProhibitIcon },
   error: { label: 'Lỗi', tone: 'danger', icon: WarningIcon },
@@ -32,7 +34,7 @@ export const orderSourceLabels: Record<OrderSource, string> = {
 }
 
 export const depositStatusLabels: Record<DepositStatus, StatusLabel> = {
-  pending: { label: 'Chờ thanh toán', tone: 'warning', icon: HourglassMediumIcon },
+  pending: { label: 'Chờ thanh toán', tone: 'warning', icon: HourglassMediumIcon, isLive: true },
   success: { label: 'Hoàn tất', tone: 'success', icon: CheckIcon },
   expired: { label: 'Hết hạn', tone: 'neutral', icon: TimerIcon },
 }

@@ -26,7 +26,7 @@ export function Toaster() {
           className="pointer-events-auto flex max-w-sm animate-rise items-center gap-3 rounded-xl border border-line bg-surface px-4 py-3 text-sm text-ink shadow-xl"
         >
           {item.tone === 'success' ? (
-            <CheckCircleIcon size={22} weight="fill" aria-hidden className="shrink-0 text-emerald-500" />
+            <CheckCircleIcon size={22} weight="fill" aria-hidden className="shrink-0 animate-pop text-emerald-500" />
           ) : (
             <WarningCircleIcon size={22} weight="fill" aria-hidden className="shrink-0 text-red-500" />
           )}

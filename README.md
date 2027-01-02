@@ -102,6 +102,7 @@ Mọi phản hồi, kể cả lỗi, là JSON theo một trong hai dạng:
 Những phần giao diện đã có nhưng còn chờ backend:
 
 - **Tự cộng tiền nạp:** backend theo dõi tài khoản ngân hàng hoặc Binance, tìm mã hóa đơn trong nội dung chuyển khoản rồi đổi hóa đơn sang `success`. Trang hóa đơn tự hỏi lại vài giây một lần nên không phải làm gì thêm. Quá giờ trong `expiresAt` thì đổi sang `expired`.
+- **Tiến độ đơn hàng:** backend cập nhật `delivered` và `status` của đơn theo nơi cấp dịch vụ. Khi trên trang còn đơn đang chạy, lịch sử đơn tự gọi lại `GET /orders` 15 giây một lần. Ở bản dùng thử, đơn đang chạy tự tăng dần để xem trước.
 - **Thông báo Telegram:** backend chạy bot, nhận mã trong link `TelegramConnect` khi khách bấm Start và lưu lại tài khoản Telegram đó.
 - **Bảo mật 2 lớp:** backend tạo khóa TOTP và kiểm tra mã 6 số lúc bật và lúc tắt. Tài khoản đã bật thì đăng nhập, đổi mật khẩu và đổi API key cũng phải có mã đúng.
 - **Quên mật khẩu:** backend gửi email và làm trang đặt mật khẩu mới.
@@ -141,10 +142,13 @@ Nền tảng mới thêm từ admin sẽ hiện icon mặc định, cho tới kh
 | Tiêu đề và mô tả hiện trên Google | `index.html` |
 | Logo | `public/favicon.svg` |
 | Màu | Phần đầu `src/styles/index.css` |
-| Hình ở khung chào trên trang chủ | `src/assets/hero.webp` |
+| Hình ở khung chào trên trang chủ | Từng hình trong `src/assets/hero/`, vị trí và cách chuyển động trong `src/pages/dashboard/HeroArt.tsx` |
 | Nền trang đăng nhập | `src/assets/auth-background.webp` |
 | Dịch vụ, ngân hàng, thông báo, bài viết, điều khoản mẫu | `src/mocks/data/` |
 | Ảnh banner và ảnh bìa bài viết mẫu | `src/mocks/assets/` |
+| Hiệu ứng chuyển động, lấp lánh | Phần "Chuyển động" trong `src/styles/index.css` |
+
+Khách tắt được hiệu ứng ở công tắc "Hiệu ứng động" trong menu tài khoản. Khi khách chưa chọn, web theo cài đặt giảm chuyển động của thiết bị.
 
 Hình ở khung chào, banner và ảnh bìa bài viết mẫu ghép từ bộ icon Fluent Emoji của Microsoft (giấy phép MIT, dùng thương mại được, cần giữ file `public/licenses.txt`). Nền trang đăng nhập vẽ lại từ ảnh CC0 của Poly Haven, dùng tự do.
 

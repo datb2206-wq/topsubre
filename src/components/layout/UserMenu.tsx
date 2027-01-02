@@ -4,10 +4,12 @@ import { Avatar } from '@/components/shared/Avatar'
 import { Dropdown } from '@/components/ui/Dropdown'
 import { paths } from '@/config/paths'
 import { useLogout } from '@/hooks/use-auth'
+import { useCountUp } from '@/hooks/use-count-up'
 import { useCurrency } from '@/hooks/use-currency'
 import { formatMoney } from '@/lib/format'
 import { toast } from '@/lib/toast'
 import type { User } from '@/types'
+import { MotionToggle } from './MotionToggle'
 
 const links = [
   { label: 'Thông tin tài khoản', to: paths.account, icon: UserIcon },
@@ -21,17 +23,18 @@ const itemClass =
 export function UserMenu({ user }: { user: User }) {
   const logout = useLogout()
   const { currency } = useCurrency()
-  const balance = formatMoney(user.balance, currency)
+  // Số dư đổi thì số trên thanh đầu trang chạy dần tới số mới.
+  const shownBalance = useCountUp(user.balance)
 
   return (
     <Dropdown
-      label={`Tài khoản ${user.username}, số dư ${balance}`}
+      label={`Tài khoản ${user.username}, số dư ${formatMoney(user.balance, currency)}`}
       trigger={
         <>
           <Avatar username={user.username} />
           <span className="text-left text-xs leading-none">
             <span className="block max-w-28 truncate py-0.5 font-semibold text-ink-2">{user.username}</span>
-            <span className="mt-1.5 block whitespace-nowrap text-chrome-ink/80">{balance}</span>
+            <span className="mt-1.5 block whitespace-nowrap text-chrome-ink/80">{formatMoney(shownBalance, currency)}</span>
           </span>
         </>
       }
@@ -50,6 +53,7 @@ export function UserMenu({ user }: { user: User }) {
               {label}
             </Link>
           ))}
+          <MotionToggle className={`${itemClass} text-ink-2 hover:bg-primary/8 hover:text-primary-ink`} />
           <button
             type="button"
             onClick={() => {

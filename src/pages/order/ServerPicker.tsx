@@ -49,7 +49,7 @@ export function ServerPicker({ servers, value, onChange, isPerMinute }: ServerPi
                   {server.tags.map((tag) => (
                     <span
                       key={tag}
-                      className="rounded-md border border-red-500/25 bg-red-500/10 px-2.5 py-1 text-xs leading-none font-bold text-red-700 uppercase dark:text-red-300"
+                      className="relative shine overflow-hidden rounded-md border border-red-500/25 bg-red-500/10 px-2.5 py-1 text-xs leading-none font-bold text-red-700 uppercase [--glint:color-mix(in_srgb,var(--color-red-500)_45%,transparent)] [--shine-motion:shine-often] dark:text-red-300"
                     >
                       {tag}
                     </span>

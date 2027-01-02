@@ -15,7 +15,7 @@ export function DepositMethods({ methods }: { methods: DepositMethod[] }) {
         {methods.map((method) => (
           <li
             key={method.id}
-            className="flex max-w-[410px] flex-[1_1_260px] flex-col rounded-xl border border-primary/25 bg-surface transition-shadow hover:shadow-[var(--card-shadow-hover)]"
+            className="flex max-w-[410px] flex-[1_1_260px] flex-col rounded-xl border border-primary/25 bg-surface transition duration-300 hover:-translate-y-1 hover:shadow-[var(--card-shadow-hover)]"
           >
             <h2 className="flex min-h-[77px] items-center border-b border-line/70 px-6 text-lg font-semibold text-primary-ink">{method.name}</h2>
             <div className="flex flex-1 flex-col justify-between gap-7 px-6 pt-7 pb-6">
